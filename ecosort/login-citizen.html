@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Makes the page scale correctly on mobile screens -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Citizen Login – EcoSort</title>
+  <meta name="description" content="Citizen login for EcoSort. Enter your Household ID to scan waste." />
+
+  <!-- Google Font: Inter (same as start page) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =============================================
+       CSS VARIABLES
+       Same dark theme + green accent as start page.
+       ============================================= */
+    :root {
+      --green  : #4CAF50;   /* Wet-bin green = Citizen accent */
+      --bg     : #0d1117;   /* Page background                */
+      --surface: #161b22;   /* Card / form background         */
+      --border : #30363d;   /* Subtle borders                 */
+      --text   : #e6edf3;   /* Main text colour               */
+      --muted  : #8b949e;   /* Secondary / placeholder text   */
+      --red    : #F44336;   /* Error message colour           */
+    }
+
+    /* =============================================
+       RESET – strip browser defaults
+       ============================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* =============================================
+       PAGE LAYOUT
+       Full-height, centred column on all screen sizes.
+       ============================================= */
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3.5rem 1.5rem 1.5rem; /* top padding for fixed info-nav */
+    }
+
+    /* =============================================
+       BACK BUTTON (top-left corner)
+       ============================================= */
+    .back-btn {
+      position: fixed;    /* stays in corner even when scrolling */
+      top: 1.1rem;
+      left: 1.1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      padding: 0.45rem 0.85rem;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .back-btn:hover {
+      color: var(--text);
+      border-color: var(--green);
+    }
+
+    /* =============================================
+       LOGIN CARD
+       ============================================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--green); /* green top stripe */
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 400px;   /* never wider than 400px */
+    }
+
+    /* ---- Card header ---- */
+    .card-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .card-icon {
+      font-size: 2.6rem;
+      margin-bottom: 0.6rem;
+    }
+    .card-header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+    .card-header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 0.3rem;
+    }
+
+    /* ---- Sample IDs hint box ---- */
+    .hint-box {
+      background: rgba(76, 175, 80, 0.08);   /* faint green tint */
+      border: 1px solid rgba(76, 175, 80, 0.25);
+      border-radius: 8px;
+      padding: 0.7rem 1rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+    .hint-box strong {
+      color: var(--green);
+    }
+
+    /* ---- Form label ---- */
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    /* ---- Text input ---- */
+    input[type="text"] {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      background: var(--bg);       /* darker than card = depth */
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1.05rem;
+      font-family: 'Inter', sans-serif;
+      transition: border-color 0.2s;
+      margin-bottom: 0.4rem;       /* space before error message */
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--green);  /* green ring on focus */
+    }
+    /* Extra large font on mobile for easy typing */
+    @media (max-width: 480px) {
+      input[type="text"] { font-size: 1.2rem; }
+    }
+
+    /* ---- Error message (hidden by default) ---- */
+    .error-msg {
+      font-size: 0.82rem;
+      color: var(--red);
+      min-height: 1.2em;          /* reserves space so layout doesn't jump */
+      margin-bottom: 1.2rem;
+      display: none;              /* shown by JavaScript when needed */
+    }
+    .error-msg.visible {
+      display: block;
+    }
+
+    /* ---- Submit button ---- */
+    .btn-submit {
+      width: 100%;
+      padding: 0.85rem;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      letter-spacing: 0.02em;
+    }
+    .btn-submit:hover  { opacity: 0.85; }
+    .btn-submit:active { transform: scale(0.97); }
+
+    /* ---- Footer note ---- */
+    .footer-note {
+      margin-top: 1.4rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ---- Citizen info nav strip (top) ---- */
+    .info-nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 40px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      z-index: 200;
+      padding: 0 1rem;
+    }
+    .info-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.25rem 0.6rem;
+      border-radius: 5px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .info-nav a:hover { color: var(--text); background: var(--bg); }
+  </style>
+</head>
+<body>
+
+  <!-- =============================================
+       CITIZEN INFO NAV STRIP
+       Links to informational pages (new)
+       ============================================= -->
+  <nav class="info-nav" role="navigation" aria-label="Citizen information pages">
+    <a href="why-ecosort.html" id="nav-why">Why?</a>
+    <a href="benefits.html"   id="nav-benefits">Benefits</a>
+    <a href="causes.html"     id="nav-causes">Causes</a>
+    <a href="contact.html"    id="nav-contact">Contact</a>
+  </nav>
+
+  <!-- =============================================
+       BACK BUTTON – returns to the start page
+       ============================================= -->
+  <a href="index.html" class="back-btn" id="btn-back">&#8592; Back</a>
+
+  <!-- =============================================
+       LOGIN CARD
+       ============================================= -->
+  <div class="card">
+
+    <!-- Header: icon + title -->
+    <div class="card-header">
+      <div class="card-icon">🏠</div>
+      <h1>Citizen Login</h1>
+      <p>Enter your Household ID to continue</p>
+    </div>
+
+    <!--
+      Sample IDs hint – shown on screen so the demo is easy to run.
+      In a real system this would not be visible.
+    -->
+    <div class="hint-box">
+      <strong>Sample Household IDs:</strong><br />
+      101 · 102 · 103 · 104 · 105
+    </div>
+
+    <!-- ---- Login form ---- -->
+    <form id="login-form" novalidate>
+
+      <label for="household-id">Household ID</label>
+
+      <!--
+        type="text" + inputmode="numeric" →
+        shows numeric keyboard on mobile but allows IDs like "KEC-01" later.
+      -->
+      <input
+        type="text"
+        id="household-id"
+        name="household-id"
+        placeholder="e.g. 101"
+        inputmode="numeric"
+        autocomplete="off"
+        required
+      />
+
+      <!-- Error message – hidden until a bad ID is entered -->
+      <p class="error-msg" id="error-msg" role="alert">
+        ID not found. Try 101–105.
+      </p>
+
+      <button type="submit" class="btn-submit" id="btn-submit">
+        Continue →
+      </button>
+
+    </form>
+
+    <p class="footer-note">
+      OTP verification will be added in the next step.<br />
+      This is a demo – no data is sent anywhere.
+    </p>
+
+  </div><!-- /card -->
+
+  <!-- =============================================
+       JAVASCRIPT – ID validation + session storage
+       ============================================= -->
+  <script>
+    /*
+     * VALID HOUSEHOLD IDs
+     * -------------------
+     * In the real app, this list would come from a backend/database.
+     * For demo purposes, we hardcode 5 sample IDs.
+     */
+    const VALID_IDS = ['101', '102', '103', '104', '105'];
+
+    /*
+     * FORM SUBMIT HANDLER
+     * -------------------
+     * 1. Read the ID the user typed.
+     * 2. Check if it is in VALID_IDS.
+     * 3a. If valid  → save the ID in sessionStorage, go to scan.html.
+     * 3b. If invalid → show the red error message.
+     *
+     * sessionStorage is like a temporary notepad in the browser.
+     * It is cleared automatically when the browser tab is closed.
+     * The Scan page will read 'householdId' from sessionStorage to
+     * know which household is currently logged in.
+     */
+    document.getElementById('login-form').addEventListener('submit', function (event) {
+      event.preventDefault(); // Stop the page from reloading
+
+      // Read and clean the input (remove extra spaces)
+      const inputEl = document.getElementById('household-id');
+      const enteredId = inputEl.value.trim();
+
+      const errorEl = document.getElementById('error-msg');
+
+      if (VALID_IDS.includes(enteredId)) {
+        /*
+         * ✅ Valid ID
+         * Save the household ID so the Scan page can use it later.
+         * Then navigate to the Scan page.
+         */
+        sessionStorage.setItem('householdId', enteredId);
+
+        // Redirect to the Citizen Home page
+        window.location.href = 'citizen-home.html';
+
+      } else {
+        /*
+         * ❌ Invalid ID
+         * Show the red error message.
+         * The 'visible' CSS class changes display from none to block.
+         */
+        errorEl.classList.add('visible');
+
+        // Shake the input a little to draw attention
+        inputEl.style.borderColor = '#F44336';
+
+        // Clear error styling when the user starts typing again
+        inputEl.addEventListener('input', function clearError() {
+          errorEl.classList.remove('visible');
+          inputEl.style.borderColor = '';
+          inputEl.removeEventListener('input', clearError); // clean up
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>

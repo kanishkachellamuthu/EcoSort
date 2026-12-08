@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Citizen Home – EcoSort</title>
+  <meta name="description" content="EcoSort Citizen Home Dashboard." />
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --green:   #4CAF50;
+      --green-dark: #388E3C;
+      --bg:      #0d1117;
+      --surface: #161b22;
+      --border:  #30363d;
+      --text:    #e6edf3;
+      --muted:   #8b949e;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-logo {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--green);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover {
+      color: var(--green);
+    }
+    .btn-logout {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .btn-logout:hover {
+      background: #21262d;
+      border-color: var(--muted);
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 4rem 1.5rem;
+      background: linear-gradient(180deg, rgba(76,175,80,0.1) 0%, var(--bg) 100%);
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 900;
+      margin-bottom: 1rem;
+      letter-spacing: -1px;
+    }
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 2rem;
+      line-height: 1.6;
+    }
+    .btn-scan-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--green);
+      color: #fff;
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-radius: 99px;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+      box-shadow: 0 4px 14px rgba(76,175,80,0.3);
+    }
+    .btn-scan-main:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(76,175,80,0.4);
+      background: var(--green-dark);
+    }
+
+    /* Chat with AI Hero Button */
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.1rem;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .btn-chat-card {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.1rem 1.4rem;
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+    }
+
+    .btn-chat-card:hover {
+      transform: translateY(-2px);
+      border-color: #58a6ff;
+      background: #1c2128;
+      box-shadow: 0 6px 20px rgba(88, 166, 255, 0.22);
+    }
+
+    .btn-chat-icon {
+      font-size: 2.2rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .btn-chat-content {
+      flex: 1;
+      text-align: left;
+    }
+
+    .btn-chat-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .btn-chat-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+      line-height: 1.4;
+    }
+
+    .btn-chat-arrow {
+      color: #58a6ff;
+      font-size: 1.3rem;
+      font-weight: bold;
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+
+    .btn-chat-card:hover .btn-chat-arrow {
+      transform: translateX(4px);
+    }
+
+    /* Content Sections */
+    .section {
+      padding: 4rem 1.5rem;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .section-title {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 2.5rem;
+    }
+    
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    .card-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+    .card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+    .card p {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+
+    /* How it works */
+    .stepper {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      position: relative;
+    }
+    .stepper::before {
+      content: '';
+      position: absolute;
+      left: 24px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--border);
+      z-index: 0;
+    }
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+    .step-number {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 6px var(--bg);
+    }
+    .step-content h3 {
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .step-content p {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none; /* Hide on mobile for simplicity in demo, or add a hamburger */
+      }
+      .nav-mobile-btn {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <script>
+    // Role-based protection: Redirect to login if not logged in
+    if (!sessionStorage.getItem('householdId')) {
+      window.location.href = 'login-citizen.html';
+    }
+  </script>
+
+  <nav class="navbar">
+    <a href="citizen-home.html" class="nav-logo">EcoSort</a>
+    <div class="nav-links">
+      <a href="citizen-home.html">Home</a>
+      <a href="scan.html">Scan Waste</a>
+      <a href="/chat">Chat with AI</a>
+      <a href="citizen-complaint.html">Complaints</a>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <h1>Smart Waste Segregation</h1>
+    <p>Join hands to keep our community clean. Use AI to scan your waste and learn exactly which bin it goes into.</p>
+    <div class="hero-actions">
+      <a href="scan.html" class="btn-scan-main" style="width: 100%; justify-content: center; max-width: 520px; font-size: 1.12rem; padding: 1rem 2rem;">
+        📷 Scan Waste Now
+      </a>
+
+      <!-- Requested Chat with AI Button -->
+      <a href="/chat" class="btn-chat-card" id="btn-chat-ai">
+        <div class="btn-chat-icon">💬</div>
+        <div class="btn-chat-content">
+          <div class="btn-chat-title">Chat with AI</div>
+          <div class="btn-chat-sub">Ask questions about waste - get instant answers</div>
+        </div>
+        <div class="btn-chat-arrow">➔</div>
+      </a>
+    </div>
+  </header>
+
+  <section class="section">
+    <h2 class="section-title">Why Smart Waste Segregation?</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="card-icon">🌍</div>
+        <h3>Protect the Environment</h3>
+        <p>Proper segregation reduces landfill waste, lowers greenhouse gas emissions, and prevents soil and water pollution.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">♻️</div>
+        <h3>Boost Recycling</h3>
+        <p>When waste is sorted at the source, recyclable materials remain uncontaminated, making recycling more efficient.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">👷</div>
+        <h3>Safety for Workers</h3>
+        <p>Segregating hazardous and sharp objects prevents injuries and health risks for our sanitation workers.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background: var(--surface); max-width: 100%; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div style="max-width: 800px; margin: 0 auto;">
+      <h2 class="section-title">How It Works</h2>
+      <div class="stepper">
+        <div class="step">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <h3>Have some waste?</h3>
+            <p>If you're unsure which bin an item belongs in, simply grab your phone and open the EcoSort app.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <h3>Scan the item</h3>
+            <p>Click "Scan Waste" and take a clear picture of the item. Our advanced AI model will analyze it instantly.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <h3>Get instant instructions</h3>
+            <p>The app will tell you the waste category (Wet, Dry, E-waste, Hazardous) and exactly which color bin to use.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="text-align: center;">
+    <h2 class="section-title">Ready to make a difference?</h2>
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+      <a href="scan.html" class="btn-scan-main" style="padding: 1.1rem 2.2rem; font-size: 1.15rem;">
+        📷 Let's Start Scanning
+      </a>
+      <a href="/chat" class="btn-scan-main" style="padding: 1.1rem 2.2rem; font-size: 1.15rem; background: var(--surface); border: 1px solid var(--border); box-shadow: none;">
+        💬 Chat with AI
+      </a>
+    </div>
+  </section>
+
+  <footer style="text-align: center; padding: 2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem;">
+    &copy; 2025 EcoSort Smart Waste Segregation.
+  </footer>
+
+  <script>
+    function logout() {
+      sessionStorage.removeItem('householdId');
+      window.location.href = 'login-citizen.html';
+    }
+  </script>
+</body>
+</html>

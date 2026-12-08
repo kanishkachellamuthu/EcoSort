@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Worker Dashboard – EcoSort</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blue: #2196F3;
+      --blue-dark: #1976D2;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #4CAF50;
+      --red: #F44336;
+      --orange: #FF9800;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+
+    /* Sidebar */
+    .sidebar { width: 260px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+    .sidebar-header { padding: 1.5rem; font-size: 1.5rem; font-weight: 900; color: var(--blue); border-bottom: 1px solid var(--border); }
+    .nav { flex: 1; padding: 1rem 0; overflow-y: auto; }
+    .nav-item { display: block; padding: 0.8rem 1.5rem; color: var(--muted); text-decoration: none; font-weight: 500; transition: background 0.2s, color 0.2s; cursor: pointer; }
+    .nav-item:hover, .nav-item.active { background: rgba(33, 150, 243, 0.1); color: var(--blue); border-left: 3px solid var(--blue); }
+    .sidebar-footer { padding: 1rem; border-top: 1px solid var(--border); }
+    .btn-logout { width: 100%; padding: 0.8rem; background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 8px; cursor: pointer; }
+    .btn-logout:hover { background: #21262d; }
+
+    /* Main Content */
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .header { padding: 1.5rem; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .header h2 { font-size: 1.4rem; font-weight: 700; }
+    .content { flex: 1; padding: 2rem; overflow-y: auto; display: none; }
+    .content.active { display: block; }
+
+    /* Dashboard Cards */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
+    .card h3 { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.5rem; }
+    .card .value { font-size: 2rem; font-weight: 700; }
+
+    /* Forms & Inputs */
+    .form-group { margin-bottom: 1rem; }
+    label { display: block; margin-bottom: 0.4rem; color: var(--muted); font-size: 0.9rem; }
+    input, select, textarea { width: 100%; padding: 0.8rem; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: 'Inter'; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); }
+    .btn { padding: 0.8rem 1.5rem; background: var(--blue); color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; }
+    .btn:hover { background: var(--blue-dark); }
+    
+    /* Upload Zone */
+    .upload-zone { border: 2px dashed var(--border); border-radius: 12px; padding: 2rem; text-align: center; cursor: pointer; position: relative; margin-bottom: 1rem;}
+    .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .preview-img { width: 100%; max-height: 250px; object-fit: cover; border-radius: 8px; display: none; margin-bottom: 1rem;}
+    
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .badge { padding: 0.3rem 0.6rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600; }
+    .bg-green { background: rgba(76,175,80,0.2); color: var(--green); }
+    .bg-red { background: rgba(244,67,54,0.2); color: var(--red); }
+    .bg-orange { background: rgba(255,152,0,0.2); color: var(--orange); }
+
+    /* Result Banner */
+    .result-banner { border-radius: 12px; padding: 1.5rem; text-align: center; margin-top: 1rem; display: none; }
+    .result-banner h3 { font-size: 1.5rem; margin-bottom: 0.5rem; color: #fff; }
+
+    @media (max-width: 768px) {
+      .sidebar { position: fixed; left: -260px; z-index: 1000; height: 100%; transition: 0.3s; }
+      .sidebar.open { left: 0; }
+      .menu-btn { display: block; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+    }
+  </style>
+</head>
+<body>
+
+  <script>
+    const workerPin = sessionStorage.getItem('workerPin');
+    if (!workerPin) { window.location.href = 'login-worker.html'; }
+  </script>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">EcoSort Worker</div>
+    <nav class="nav">
+      <a class="nav-item active" onclick="showTab('dashboard', this)">Dashboard</a>
+      <a class="nav-item" onclick="showTab('scan', this)">Scan Waste</a>
+      <a class="nav-item" href="worker-chat.html" style="color: #58a6ff; font-weight: 600;">💬 AI Worker Chat</a>
+      <a class="nav-item" onclick="showTab('log', this)">Daily Collection Log</a>
+      <a class="nav-item" onclick="showTab('bin', this)">Bin Status</a>
+      <a class="nav-item" onclick="showTab('report', this)">Submit Daily Report</a>
+      <a class="nav-item" onclick="showTab('complaint', this)">Complaints / Help</a>
+      <a class="nav-item" onclick="showTab('contact', this)">Contact Admin</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="header">
+      <button class="menu-btn d-md-none" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <h2 id="page-title">Dashboard</h2>
+      <div style="display: flex; align-items: center; gap: 0.8rem;">
+        <a href="worker-chat.html" class="btn" style="background:#1f6feb; text-decoration:none; padding: 0.42rem 0.85rem; font-size: 0.85rem; border-radius: 8px;">
+          💬 AI Chat
+        </a>
+        <div id="date-display" style="color: var(--muted); font-weight: 500;"></div>
+      </div>
+    </header>
+
+    <!-- DASHBOARD TAB -->
+    <div id="tab-dashboard" class="content active">
+      <div class="grid">
+        <div class="card">
+          <h3>Areas Assigned Today</h3>
+          <div class="value" id="dash-areas">2</div>
+        </div>
+        <div class="card">
+          <h3>Bins Full/Overflowing</h3>
+          <div class="value" id="dash-bins" style="color: var(--red)">1</div>
+        </div>
+        <div class="card">
+          <h3>Scans Done Today</h3>
+          <div class="value" id="dash-scans">3</div>
+        </div>
+      </div>
+
+      <!-- Worker AI Assistant Banner Card -->
+      <div class="card" style="margin-bottom: 2rem; background: linear-gradient(135deg, rgba(31,111,235,0.15) 0%, rgba(22,27,34,0.9) 100%); border: 1px solid #1f6feb;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <div>
+            <h3 style="color:#58a6ff; font-size:1.15rem; margin-bottom:0.25rem;">💬 Worker AI Chat Assistant</h3>
+            <p style="color:var(--muted); font-size:0.88rem;">Ask waste segregation rules, safety precautions, or listen to voice audio guidance in Tamil, Hindi, or English.</p>
+          </div>
+          <a href="worker-chat.html" class="btn" style="background:#238636; text-decoration:none;">Open Worker Chat ➔</a>
+        </div>
+      </div>
+
+      <h3>Assigned Areas</h3>
+      <table id="areas-table">
+        <thead><tr><th>Area Name</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- SCAN WASTE TAB -->
+    <div id="tab-scan" class="content">
+      <div class="card" style="max-width: 500px; margin: 0 auto;">
+        <h3>Worker Doubt Assist (Scan Waste)</h3>
+        <p style="color: var(--muted); margin-bottom: 1rem; font-size: 0.9rem;">Take a photo to identify segregation bin.</p>
+        
+        <form id="worker-scan-form">
+          <div class="form-group">
+            <label>Area / Ward</label>
+            <input type="text" name="area" required placeholder="e.g. North Ward">
+          </div>
+          <div class="form-group">
+            <label>Citizen Ref / House ID (Optional)</label>
+            <input type="text" name="citizen_ref" placeholder="e.g. 101">
+          </div>
+          <div class="upload-zone" id="w-upload-zone">
+            <div style="font-size: 2rem;">📷</div>
+            <p>Tap to upload or take photo</p>
+            <input type="file" id="w-file-input" accept="image/*" required>
+          </div>
+          <img id="w-preview-img" class="preview-img">
+          
+          <button type="submit" class="btn" style="width: 100%; justify-content: center;" id="w-btn-scan">🔍 Scan & Save</button>
+        </form>
+
+        <div id="w-result" class="result-banner">
+          <h3 id="w-res-bin"></h3>
+          <p id="w-res-conf" style="color: rgba(255,255,255,0.8);"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAILY LOG TAB -->
+    <div id="tab-log" class="content">
+      <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <h3>Add Collection Log</h3>
+        <form id="log-form" onsubmit="submitLog(event)">
+          <div class="form-group">
+            <label>Area</label>
+            <input type="text" id="log-area" required>
+          </div>
+          <div class="grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 0;">
+            <div class="form-group">
+              <label>Start Time</label>
+              <input type="time" id="log-start" required>
+            </div>
+            <div class="form-group">
+              <label>End Time</label>
+              <input type="time" id="log-end" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="log-status" required>
+              <option value="Collected">Collected</option>
+              <option value="Partially Collected">Partially Collected</option>
+              <option value="Missed">Missed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Notes (Optional)</label>
+            <textarea id="log-notes" rows="3"></textarea>
+          </div>
+          <button type="submit" class="btn">Save Log</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- BIN STATUS TAB -->
+    <div id="tab-bin" class="content">
+      <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <h3>Record Bin Status</h3>
+        <form id="bin-form" onsubmit="submitBin(event)">
+          <div class="form-group">
+            <label>Area</label>
+            <input type="text" id="bin-area" required>
+          </div>
+          <div class="form-group">
+            <label>Bin ID</label>
+            <input type="text" id="bin-id" required placeholder="e.g. BIN-01">
+          </div>
+          <div class="grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 0;">
+             <div class="form-group">
+              <label>Waste Type</label>
+              <select id="bin-type" required>
+                <option value="Wet">Wet</option>
+                <option value="Dry">Dry</option>
+                <option value="Hazardous">Hazardous</option>
+                <option value="E-Waste">E-Waste</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Fill Level (%)</label>
+              <input type="number" id="bin-fill" required min="0" max="100" value="50">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="bin-status" required>
+              <option value="Normal">Normal</option>
+              <option value="Almost Full">Almost Full</option>
+              <option value="Full">Full</option>
+              <option value="Overflowing">Overflowing</option>
+              <option value="Damaged">Damaged</option>
+            </select>
+          </div>
+          <button type="submit" class="btn">Update Status</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- REPORT TAB -->
+    <div id="tab-report" class="content">
+      <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <h3>Submit Daily Report</h3>
+        <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Send end of day summary to admin.</p>
+        <form id="report-form" onsubmit="submitReport(event)">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="rep-date" required>
+          </div>
+          <div class="grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 0;">
+            <div class="form-group">
+              <label>Areas Visited</label>
+              <input type="number" id="rep-areas" required>
+            </div>
+            <div class="form-group">
+              <label>Scans Done</label>
+              <input type="number" id="rep-scans" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notes/Remarks</label>
+            <textarea id="rep-notes" rows="4"></textarea>
+          </div>
+          <button type="submit" class="btn" style="background: var(--green);">Submit Report</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- COMPLAINT TAB -->
+    <div id="tab-complaint" class="content">
+      <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <h3>Raise a Complaint</h3>
+        <form id="comp-form" onsubmit="submitComplaint(event)">
+          <div class="form-group">
+            <label>Category</label>
+            <select id="comp-cat" required>
+              <option value="No Segregation">Citizens not segregating</option>
+              <option value="Blocked Access">Blocked Access</option>
+              <option value="Equipment Issue">Equipment/Vehicle Issue</option>
+              <option value="Safety Risk">Safety Risk</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Area (Optional)</label>
+            <input type="text" id="comp-area">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="comp-desc" required rows="4"></textarea>
+          </div>
+          <button type="submit" class="btn bg-orange">Submit Complaint</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- CONTACT TAB -->
+    <div id="tab-contact" class="content">
+      <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <h3>Contact Admin</h3>
+        <form id="contact-form" onsubmit="submitContact(event)">
+          <div class="form-group">
+            <label>Subject</label>
+            <input type="text" id="cont-sub" required>
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea id="cont-msg" required rows="5"></textarea>
+          </div>
+          <button type="submit" class="btn">Send Message</button>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    const workerId = sessionStorage.getItem('workerId') || 'W101';
+    const workerName = sessionStorage.getItem('workerName') || 'Ravi Kumar';
+    document.getElementById('date-display').textContent = new Date().toDateString();
+    document.getElementById('rep-date').valueAsDate = new Date();
+
+    function showTab(tabId, el) {
+      document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      if (el) el.classList.add('active');
+      document.getElementById('page-title').textContent = el ? el.textContent : 'Dashboard';
+      if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+    }
+
+    function logout() {
+      sessionStorage.clear();
+      window.location.href = 'login-worker.html';
+    }
+
+    const API_BASE = (window.location.protocol.startsWith('http') && window.location.port === '5000') ? '' : 'http://127.0.0.1:5000';
+
+    // Helper fetch with auth
+    async function apiFetch(url, options = {}) {
+      if (!options.headers) options.headers = {};
+      if (!(options.body instanceof FormData)) {
+        options.headers['Content-Type'] = 'application/json';
+        if (options.body && typeof options.body !== 'string') options.body = JSON.stringify(options.body);
+      }
+      options.headers['X-Role'] = 'worker';
+      options.headers['X-User-Id'] = workerId;
+      const res = await fetch(API_BASE + url, options);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'API Error');
+      return data;
+    }
+
+    // Load Dashboard Data
+    async function loadDashboard() {
+      try {
+        const data = await apiFetch('/api/worker/dashboard');
+        if (data) {
+          document.getElementById('dash-areas').textContent = data.total_assigned || 2;
+          document.getElementById('dash-bins').textContent = data.bins_full_count || 0;
+          document.getElementById('dash-scans').textContent = data.scans_done || 0;
+          const tbody = document.querySelector('#areas-table tbody');
+          tbody.innerHTML = '';
+          (data.assigned_areas || []).forEach(a => {
+            tbody.innerHTML += `<tr><td>${a.name || a.area_name}</td></tr>`;
+          });
+        }
+      } catch (err) { console.error('Dashboard load error:', err); }
+    }
+    loadDashboard();
+
+    // Scan Upload Logic
+    const wFileInput = document.getElementById('w-file-input');
+    const wPreviewImg = document.getElementById('w-preview-img');
+    wFileInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file) {
+        wPreviewImg.src = URL.createObjectURL(file);
+        wPreviewImg.style.display = 'block';
+      }
+    });
+
+    document.getElementById('worker-scan-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const file = wFileInput.files[0];
+      if (!file) return alert('Select image');
+      const btn = document.getElementById('w-btn-scan');
+      btn.textContent = 'Scanning...';
+      
+      const formData = new FormData();
+      formData.append('image', file);
+      formData.append('source_role', 'worker');
+      formData.append('user_id', workerId);
+      formData.append('area', document.querySelector('[name="area"]').value);
+      formData.append('citizen_ref', document.querySelector('[name="citizen_ref"]').value);
+
+      try {
+        const res = await fetch(API_BASE + '/predict', {
+          method: 'POST',
+          body: formData,
+          headers: { 'X-Role': 'worker', 'X-User-Id': workerId }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+
+        const banner = document.getElementById('w-result');
+        const colors = { wet: '#4CAF50', dry: '#2196F3', hazardous: '#F44336', ewaste: '#9C27B0' };
+        banner.style.display = 'block';
+        banner.style.background = colors[data.bin] || '#555';
+        document.getElementById('w-res-bin').textContent = `${data.bin.toUpperCase()} BIN (Saved)`;
+        let confText = `Detected: ${data.label} (${data.confidence}%)`;
+        if (data.is_low_confidence || data.warning) {
+          confText += ` — ⚠️ Caution: Low Confidence`;
+        }
+        document.getElementById('w-res-conf').textContent = confText;
+        loadDashboard();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.textContent = '🔍 Scan & Save';
+      }
+    });
+
+    // Form Submissions
+    async function submitLog(e) {
+      e.preventDefault();
+      try {
+        await apiFetch('/api/worker/collection-log', {
+          method: 'POST',
+          body: {
+            worker_id: workerId,
+            worker_name: workerName,
+            area: document.getElementById('log-area').value,
+            start_time: document.getElementById('log-start').value,
+            end_time: document.getElementById('log-end').value,
+            status: document.getElementById('log-status').value,
+            notes: document.getElementById('log-notes').value
+          }
+        });
+        alert('Collection log saved to database!');
+        e.target.reset();
+        loadDashboard();
+      } catch(err) { alert(err.message); }
+    }
+
+    async function submitBin(e) {
+      e.preventDefault();
+      try {
+        await apiFetch('/api/worker/bin-status', {
+          method: 'POST',
+          body: {
+            worker_id: workerId,
+            area: document.getElementById('bin-area').value,
+            bin_id: document.getElementById('bin-id').value,
+            waste_type: document.getElementById('bin-type').value,
+            fill_level: document.getElementById('bin-fill').value,
+            status: document.getElementById('bin-status').value
+          }
+        });
+        alert('Bin status updated successfully!');
+        e.target.reset();
+        loadDashboard();
+      } catch(err) { alert(err.message); }
+    }
+
+    async function submitReport(e) {
+      e.preventDefault();
+      try {
+        await apiFetch('/api/worker/daily-report', {
+          method: 'POST',
+          body: {
+            worker_id: workerId,
+            worker_name: workerName,
+            report_date: document.getElementById('rep-date').value,
+            areas_visited: document.getElementById('rep-areas').value,
+            scans_done: document.getElementById('rep-scans').value,
+            notes: document.getElementById('rep-notes').value
+          }
+        });
+        alert('Daily report submitted to Admin successfully!');
+        e.target.reset();
+        loadDashboard();
+      } catch(err) { alert(err.message); }
+    }
+
+    async function submitComplaint(e) {
+      e.preventDefault();
+      const formData = new FormData();
+      formData.append('source_role', 'worker');
+      formData.append('user_id', workerId);
+      formData.append('category', document.getElementById('comp-cat').value);
+      formData.append('area', document.getElementById('comp-area').value);
+      formData.append('description', document.getElementById('comp-desc').value);
+      
+      try {
+        const res = await fetch(API_BASE + '/api/complaints', {
+          method: 'POST',
+          body: formData,
+          headers: { 'X-Role': 'worker', 'X-User-Id': workerId }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to submit complaint');
+        alert('Complaint registered successfully!');
+        e.target.reset();
+      } catch(err) { alert(err.message); }
+    }
+
+    async function submitContact(e) {
+      e.preventDefault();
+      try {
+        await apiFetch('/api/contact', {
+          method: 'POST',
+          body: {
+            sender_role: 'worker',
+            sender_id: workerId,
+            name: workerName,
+            subject: document.getElementById('cont-sub').value,
+            message: document.getElementById('cont-msg').value
+          }
+        });
+        alert('Message sent to admin!');
+        e.target.reset();
+      } catch(err) { alert(err.message); }
+    }
+  </script>
+</body>
+</html>

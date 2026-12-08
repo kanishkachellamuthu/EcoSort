@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Makes the page look correct on mobile screens -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoSort – Smart Waste Segregation</title>
+  <meta name="description" content="EcoSort helps Kongu Engineering College campus sort waste correctly using AI. Select your role to get started." />
+
+  <!-- Google Font: Inter for clean, modern text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =============================================
+       1. CSS Variables – one place to change colours
+       ============================================= */
+    :root {
+      --wet-green:   #4CAF50;   /* Wet / organic bin  */
+      --dry-blue:    #2196F3;   /* Dry / recyclable bin */
+      --haz-red:     #F44336;   /* Hazardous bin       */
+      --ewaste-purple: #9C27B0; /* E-waste bin         */
+
+      --bg:        #0d1117;     /* Page background (dark) */
+      --surface:   #161b22;     /* Card background         */
+      --border:    #30363d;     /* Subtle card border      */
+      --text:      #e6edf3;     /* Main text               */
+      --muted:     #8b949e;     /* Secondary text          */
+    }
+
+    /* =============================================
+       2. Reset – strip browser default spacing
+       ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* =============================================
+       3. Base – page background and font
+       ============================================= */
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* =============================================
+       4. Header – logo + tagline
+       ============================================= */
+    header {
+      text-align: center;
+      padding: 3rem 1.5rem 1.5rem;
+    }
+
+    /* Animated gradient on the title */
+    .logo {
+      font-size: clamp(2.8rem, 8vw, 4.5rem);
+      font-weight: 900;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg,
+        var(--wet-green) 0%,
+        var(--dry-blue) 40%,
+        var(--ewaste-purple) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .tagline {
+      margin-top: 0.6rem;
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 340px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.5;
+    }
+
+    /* Small campus badge below tagline */
+    .campus-badge {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      background: #21262d;
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* =============================================
+       5. Bin colour dots – decorative strip
+       ============================================= */
+    .bin-dots {
+      display: flex;
+      gap: 0.6rem;
+      justify-content: center;
+      margin: 1.8rem 0 0.5rem;
+    }
+    .dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+    }
+
+    /* =============================================
+       6. Role cards grid
+       ============================================= */
+    main {
+      width: 100%;
+      max-width: 960px;
+      padding: 1.5rem 1.25rem 3rem;
+      display: grid;
+      /* On mobile: 1 column. On wider screens: 3 columns. */
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+
+    /* ---- Single card ---- */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem 1.5rem 1.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Glowing top border that matches each role's accent colour */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      border-radius: 16px 16px 0 0;
+    }
+
+    /* Hover: lift card slightly */
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Accent colours for each card top border */
+    .card-citizen::before  { background: var(--wet-green); }
+    .card-worker::before   { background: var(--dry-blue); }
+    .card-admin::before    { background: var(--haz-red); }
+
+    /* ---- Icon circle ---- */
+    .icon-circle {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin-bottom: 1.1rem;
+    }
+    .card-citizen .icon-circle  { background: rgba(76,175,80,0.15);  }
+    .card-worker  .icon-circle  { background: rgba(33,150,243,0.15); }
+    .card-admin   .icon-circle  { background: rgba(244,67,54,0.15);  }
+
+    /* ---- Card text ---- */
+    .card h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.5;
+      flex: 1;              /* push button to bottom */
+      margin-bottom: 1.4rem;
+    }
+
+    /* ---- Button inside each card ---- */
+    .btn {
+      display: inline-block;
+      padding: 0.75rem 1.8rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      color: #fff;
+      transition: opacity 0.2s ease, transform 0.1s ease;
+      width: 100%;
+    }
+    .btn:hover  { opacity: 0.88; }
+    .btn:active { transform: scale(0.97); }
+
+    .card-citizen .btn  { background: var(--wet-green); }
+    .card-worker  .btn  { background: var(--dry-blue); }
+    .card-admin   .btn  { background: var(--haz-red); }
+
+    /* Floating Chat Icon on Home Page */
+    .floating-chat-home {
+      position: fixed;
+      bottom: 1.8rem;
+      right: 1.8rem;
+      background: linear-gradient(135deg, #1f6feb, #238636);
+      color: #fff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 8px 24px rgba(31, 111, 235, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      z-index: 1000;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .floating-chat-home:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 12px 28px rgba(46, 160, 67, 0.6);
+    }
+    .floating-chat-home .chat-icon {
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    /* =============================================
+       7. Footer
+       ============================================= */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =============================================
+       HEADER – App name and tagline
+       ============================================= -->
+  <header>
+    <div class="logo">EcoSort</div>
+    <p class="tagline">AI-powered waste sorting — toss it right, every time.</p>
+    <span class="campus-badge">🏫 Kongu Engineering College · Campus Pilot</span>
+
+    <!-- Four small dots representing the four bin colours -->
+    <div class="bin-dots" aria-label="Bin colour guide">
+      <span class="dot" style="background:var(--wet-green)"    title="Wet / Organic"></span>
+      <span class="dot" style="background:var(--dry-blue)"     title="Dry / Recyclable"></span>
+      <span class="dot" style="background:var(--haz-red)"      title="Hazardous"></span>
+      <span class="dot" style="background:var(--ewaste-purple)" title="E-waste"></span>
+    </div>
+  </header>
+
+  <!-- =============================================
+       MAIN – Three role selector cards
+       ============================================= -->
+  <main>
+
+    <!-- Card 1: Citizen -->
+    <article class="card card-citizen">
+      <div class="icon-circle" aria-hidden="true">🏠</div>
+      <h2>Citizen</h2>
+      <p>Snap a photo of waste and let AI tell you which bin to use. Report overflowing bins near you.</p>
+      <!-- Links to the citizen login placeholder page -->
+      <a href="login-citizen.html" class="btn" id="btn-citizen">Enter as Citizen</a>
+      <a href="/chat" style="display:block; margin-top:0.75rem; color:#4CAF50; font-size:0.85rem; text-decoration:none; font-weight:600;">💬 Citizen AI Waste Chat ➔</a>
+    </article>
+
+    <!-- Card 2: Waste Worker -->
+    <article class="card card-worker">
+      <div class="icon-circle" aria-hidden="true">♻️</div>
+      <h2>Waste Worker</h2>
+      <p>Quick scan and voice assist in Tamil, Hindi, or English. View your daily task list.</p>
+      <!-- Links to the worker login placeholder page -->
+      <a href="login-worker.html" class="btn" id="btn-worker">Enter as Worker</a>
+      <a href="worker-chat.html" style="display:block; margin-top:0.75rem; color:#58a6ff; font-size:0.85rem; text-decoration:none; font-weight:600;">💬 Worker AI Chat Assistant ➔</a>
+    </article>
+
+    <!-- Card 3: Admin -->
+    <article class="card card-admin">
+      <div class="icon-circle" aria-hidden="true">📊</div>
+      <h2>Admin</h2>
+      <p>Monitor campus waste data, manage bin alerts, and download monthly reports.</p>
+      <!-- Links to the admin login placeholder page -->
+      <a href="login-admin.html" class="btn" id="btn-admin">Enter as Admin</a>
+    </article>
+
+  </main>
+
+  <!-- Floating Chat Icon on the Home Page -->
+  <a href="/chat" class="floating-chat-home" id="btn-floating-chat" title="Chat with AI Waste Assistant">
+    <span class="chat-icon">💬</span>
+    <span class="chat-bubble-label">Chat with AI</span>
+  </a>
+
+  <!-- =============================================
+       FOOTER
+       ============================================= -->
+  <footer>
+    <p>EcoSort v0.1 · Built for Kongu Engineering College · 2025</p>
+  </footer>
+
+</body>
+</html>

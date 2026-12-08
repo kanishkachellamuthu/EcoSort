@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Benefits of Smart Waste Segregation – EcoSort</title>
+  <meta name="description" content="Discover how EcoSort's AI-powered waste segregation benefits citizens, workers, and the environment with better recycling, cleaner cities, and cost savings." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --wet-green:     #4CAF50;
+      --dry-blue:      #2196F3;
+      --haz-red:       #F44336;
+      --ewaste-purple: #9C27B0;
+      --bg:        #0d1117;
+      --surface:   #161b22;
+      --border:    #30363d;
+      --text:      #e6edf3;
+      --muted:     #8b949e;
+      --accent:    #4CAF50;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =============================================
+       NAVBAR (shared across citizen pages)
+       ============================================= */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13,17,23,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      height: 56px;
+    }
+
+    .nav-brand {
+      font-weight: 900;
+      font-size: 1.2rem;
+      background: linear-gradient(135deg, var(--wet-green) 0%, var(--dry-blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+    }
+
+    .nav-toggle {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 1.5rem;
+      padding: 0.25rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 0.4rem 0.7rem;
+      border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); background: var(--surface); }
+    .nav-links a.active { color: var(--accent); font-weight: 700; }
+
+    .nav-cta {
+      background: var(--accent) !important;
+      color: #fff !important;
+      font-weight: 700 !important;
+      padding: 0.4rem 1rem !important;
+    }
+
+    @media (max-width: 720px) {
+      .nav-toggle { display: block; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 56px; left: 0; right: 0;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0.75rem 1.5rem 1rem;
+        gap: 0.1rem;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { width: 100%; padding: 0.6rem 0.5rem; }
+    }
+
+    /* =============================================
+       LAYOUT
+       ============================================= */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1.25rem 4rem;
+    }
+
+    section { margin-bottom: 5rem; }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+      line-height: 1.25;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.7;
+      max-width: 640px;
+      margin-bottom: 2rem;
+    }
+
+    /* =============================================
+       HERO
+       ============================================= */
+    .hero {
+      text-align: center;
+      padding: 5rem 1rem 3.5rem;
+      position: relative;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 15%; left: 50%;
+      transform: translateX(-50%);
+      width: 360px; height: 360px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(76,175,80,0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(76,175,80,0.12);
+      border: 1px solid rgba(76,175,80,0.3);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 0.3rem 0.9rem;
+      margin-bottom: 1.4rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.1rem;
+    }
+
+    .hero h1 .accent {
+      background: linear-gradient(135deg, var(--wet-green), var(--dry-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 1rem;
+      line-height: 1.7;
+    }
+
+    /* =============================================
+       ANIMATED STATS STRIP
+       ============================================= */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin: 3rem 0;
+    }
+
+    .stat-cell {
+      background: var(--surface);
+      padding: 1.75rem 1rem;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--accent);
+      display: block;
+      line-height: 1;
+      margin-bottom: 0.35rem;
+      /* TODO: Replace these placeholder numbers with real data */
+      transition: all 0.3s;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* =============================================
+       BENEFIT CARDS GRID
+       ============================================= */
+    .benefit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.1rem;
+    }
+
+    .benefit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.6rem;
+      transition: transform 0.25s, box-shadow 0.25s;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .benefit-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+    }
+
+    .benefit-icon-wrap {
+      width: 52px; height: 52px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      background: var(--icon-bg, rgba(76,175,80,0.12));
+      margin-bottom: 0.2rem;
+    }
+
+    .benefit-card h3 {
+      font-size: 0.97rem;
+      font-weight: 700;
+    }
+
+    .benefit-card p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    /* =============================================
+       AUDIENCE SECTIONS (Citizens / Workers / Environment)
+       ============================================= */
+    .audience-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent-color, var(--wet-green));
+      border-radius: 14px;
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .audience-header {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .audience-icon {
+      font-size: 1.8rem;
+    }
+
+    .audience-header h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .audience-header span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .audience-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .audience-list li {
+      font-size: 0.9rem;
+      color: var(--text);
+      padding-left: 1.4rem;
+      position: relative;
+      line-height: 1.55;
+    }
+
+    .audience-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent-color, var(--wet-green));
+    }
+
+    .audience-list li span {
+      color: var(--muted);
+      font-size: 0.83rem;
+    }
+
+    /* =============================================
+       CTA
+       ============================================= */
+    .cta-section {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(76,175,80,0.1) 0%, rgba(33,150,243,0.1) 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3.5rem 2rem;
+    }
+
+    .cta-section h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 0.75rem; }
+
+    .cta-section p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+      max-width: 440px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.85rem 2.2rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      color: #fff;
+      background: var(--accent);
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn:hover  { opacity: 0.85; }
+    .btn:active { transform: scale(0.97); }
+
+    /* =============================================
+       FOOTER
+       ============================================= */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* =============================================
+       COUNTER ANIMATION
+       ============================================= */
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .stat-number.animate { animation: countUp 0.6s ease both; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav role="navigation" aria-label="Citizen navigation">
+    <a href="index.html" class="nav-brand" aria-label="EcoSort home">EcoSort</a>
+    <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle menu">&#9776;</button>
+    <ul class="nav-links" id="nav-links" role="list">
+      <li><a href="why-ecosort.html">Why?</a></li>
+      <li><a href="benefits.html" class="active" aria-current="page">Benefits</a></li>
+      <li><a href="causes.html">Causes</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="login-citizen.html" class="nav-cta">&#128247; Scan Now</a></li>
+    </ul>
+  </nav>
+
+  <main>
+
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="benefits-heading">
+      <div class="hero-badge">&#127808; Real Impact &bull; Measurable Results</div>
+      <h1 id="benefits-heading">
+        The <span class="accent">Benefits</span> of<br />Smart Segregation
+      </h1>
+      <p class="hero-sub">
+        When waste is segregated correctly at the source, everyone wins — citizens live cleaner, workers stay safer, and the environment recovers faster.
+      </p>
+    </section>
+
+    <!-- ANIMATED STATS STRIP -->
+    <!-- TODO: Replace these placeholder numbers with real campus/city data -->
+    <div class="stats-strip" role="region" aria-label="Key impact statistics">
+      <div class="stat-cell">
+        <span class="stat-number" id="stat-1" aria-label="80 percent reduction in landfill waste">80%</span>
+        <span class="stat-label">Reduction in landfill waste with proper segregation</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-number" id="stat-2" aria-label="3x higher recycling rate">3&times;</span>
+        <span class="stat-label">Higher recycling rate from source-sorted waste</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-number" id="stat-3" aria-label="40 percent cost savings for municipalities">40%</span>
+        <span class="stat-label">Municipal cost savings in waste processing</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-number" id="stat-4" aria-label="1 second AI classification time">&#60;1s</span>
+        <span class="stat-label">AI classification time per scan</span>
+      </div>
+    </div>
+
+    <!-- OVERALL BENEFIT CARDS -->
+    <section aria-labelledby="all-benefits-heading">
+      <p class="section-label">All Benefits</p>
+      <h2 class="section-title" id="all-benefits-heading">Why Proper Segregation Matters</h2>
+      <p class="section-desc">Each correctly sorted item triggers a chain of positive outcomes — from composting centres to recycling plants, from cleaner streets to safer landfills.</p>
+
+      <div class="benefit-grid" role="list">
+
+        <article class="benefit-card" role="listitem">
+          <div class="benefit-icon-wrap" style="--icon-bg:rgba(76,175,80,0.15)" aria-hidden="true">&#127807;</div>
+          <h3>Environmental Protection</h3>
+          <p>Correctly sorted organic waste is composted into fertiliser instead of rotting in landfills and producing methane — a greenhouse gas 25× more potent than CO&#8322;.</p>
+        </article>
+
+        <article class="benefit-card" role="listitem">
+          <div class="benefit-icon-wrap" style="--icon-bg:rgba(33,150,243,0.15)" aria-hidden="true">&#9851;</div>
+          <h3>Higher Recycling Rates</h3>
+          <p>Clean, uncontaminated dry waste (plastic, paper, metal, glass) can be sent directly to recyclers, dramatically increasing the percentage of waste that is actually recycled.</p>
+        </article>
+
+        <article class="benefit-card" role="listitem">
+          <div class="benefit-icon-wrap" style="--icon-bg:rgba(244,67,54,0.15)" aria-hidden="true">&#128170;</div>
+          <h3>Health &amp; Hygiene</h3>
+          <p>Separated waste reduces disease vectors like flies and mosquitoes that breed in mixed waste. Residents experience fewer vector-borne illnesses near proper waste storage areas.</p>
+        </article>
+
+        <article class="benefit-card" role="listitem">
+          <div class="benefit-icon-wrap" style="--icon-bg:rgba(156,39,176,0.15)" aria-hidden="true">&#128176;</div>
+          <h3>Cost Savings</h3>
+          <p>Municipalities spend significantly less on landfill space, transportation, and manual sorting when waste arrives pre-segregated from households and institutions.</p>
+        </article>
+
+        <article class="benefit-card" role="listitem">
+          <div class="benefit-icon-wrap" style="--icon-bg:rgba(76,175,80,0.15)" aria-hidden="true">&#128293;</div>
+          <h3>Reduced Landfill Load</h3>
+          <p>Only true non-recyclable waste needs to go to landfill. Composting wet waste and recycling dry waste can reduce the total volume sent to landfill by up to 80%.</p>
+        </article>
+
+        <article class="benefit-card" role="listitem">
+          <div class="benefit-icon-wrap" style="--icon-bg:rgba(33,150,243,0.15)" aria-hidden="true">&#128218;</div>
+          <h3>Community Awareness</h3>
+          <p>When citizens use EcoSort, they naturally learn about waste categories over time — building community-wide knowledge that persists beyond the app.</p>
+        </article>
+
+        <article class="benefit-card" role="listitem">
+          <div class="benefit-icon-wrap" style="--icon-bg:rgba(244,67,54,0.15)" aria-hidden="true">&#9889;</div>
+          <h3>Safe Hazardous Disposal</h3>
+          <p>Identifying batteries, chemicals, and medical waste early prevents them from contaminating recyclables and soil, protecting groundwater and public health.</p>
+        </article>
+
+        <article class="benefit-card" role="listitem">
+          <div class="benefit-icon-wrap" style="--icon-bg:rgba(156,39,176,0.15)" aria-hidden="true">&#128241;</div>
+          <h3>E-Waste Recovery</h3>
+          <p>Electronic waste contains recoverable gold, copper, and lithium. Proper collection channels enable certified recyclers to extract these valuable materials safely.</p>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- AUDIENCE: Citizens -->
+    <section aria-labelledby="citizen-benefits-heading">
+      <p class="section-label">By Audience</p>
+      <h2 class="section-title" id="citizen-benefits-heading">Benefits for Different Stakeholders</h2>
+
+      <div class="audience-section" style="--accent-color: var(--wet-green)">
+        <div class="audience-header">
+          <div class="audience-icon" aria-hidden="true">&#127968;</div>
+          <div>
+            <h3>For Citizens</h3>
+            <span>Households and campus residents</span>
+          </div>
+        </div>
+        <ul class="audience-list">
+          <li>Instant, accurate bin guidance with no training required <span>— just scan and follow the colour</span></li>
+          <li>Cleaner surroundings near collection points <span>— fewer overflowing bins and odours</span></li>
+          <li>Educational feedback on every scan <span>— learn which items go where over time</span></li>
+          <li>Peace of mind that you are making a positive environmental impact <span>— every scan counts</span></li>
+          <li>Reduced health risks from improperly disposed hazardous items <span>— batteries, medicines, chemicals are flagged correctly</span></li>
+        </ul>
+      </div>
+
+      <!-- AUDIENCE: Workers -->
+      <div class="audience-section" style="--accent-color: var(--dry-blue)">
+        <div class="audience-header">
+          <div class="audience-icon" aria-hidden="true">&#9851;&#65039;</div>
+          <div>
+            <h3>For Waste Workers</h3>
+            <span>Collection and processing staff</span>
+          </div>
+        </div>
+        <ul class="audience-list">
+          <li>Safer collection — less handling of mixed, contaminated waste <span>— reduced risk of injury and infection</span></li>
+          <li>Faster processing — pre-sorted waste requires far less manual sorting at the depot <span>— saves hours per shift</span></li>
+          <li>Lighter cognitive load — simple colour-coded guidance via the Worker screen <span>— works in Tamil, Hindi, and English</span></li>
+          <li>Cleaner vehicles and equipment <span>— segregated waste generates less leachate and contamination</span></li>
+          <li>Better working conditions overall <span>— less odour, less biological hazard, more dignity</span></li>
+        </ul>
+      </div>
+
+      <!-- AUDIENCE: Environment -->
+      <div class="audience-section" style="--accent-color: var(--wet-green)">
+        <div class="audience-header">
+          <div class="audience-icon" aria-hidden="true">&#127758;</div>
+          <div>
+            <h3>For the Environment</h3>
+            <span>Planet-scale impact</span>
+          </div>
+        </div>
+        <ul class="audience-list">
+          <li>Dramatic reduction in methane emissions from organic waste decomposing in landfills <span>— a major climate win</span></li>
+          <li>Less plastic in oceans and waterways <span>— correctly labelled dry waste is recycled before it reaches drains</span></li>
+          <li>Lower energy consumption in recycling <span>— using recycled aluminium takes 95% less energy than mining new bauxite</span></li>
+          <li>Preserved biodiversity near landfill sites <span>— smaller, better-managed landfills harm less local ecosystem</span></li>
+          <li>Cleaner soil and groundwater <span>— hazardous waste handled separately never contaminates the water table</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section aria-labelledby="benefits-cta-heading">
+      <div class="cta-section">
+        <h2 id="benefits-cta-heading">Experience the Benefits Today</h2>
+        <p>Every scan you make contributes to a cleaner campus and a healthier planet. It only takes a second.</p>
+        <a href="login-citizen.html" class="btn" id="btn-benefits-cta">&#128247; Start Scanning &rarr;</a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>EcoSort v0.1 &middot; Built for <a href="index.html">Kongu Engineering College</a> &middot; 2025</p>
+  </footer>
+
+  <script>
+    /* Mobile nav toggle */
+    const toggle = document.getElementById('nav-toggle');
+    const navLinks = document.getElementById('nav-links');
+
+    toggle.addEventListener('click', function () {
+      const isOpen = navLinks.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    navLinks.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        navLinks.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    /* Animate stat strip when it enters the viewport */
+    const statsStrip = document.querySelector('.stats-strip');
+    const statNumbers = document.querySelectorAll('.stat-number');
+
+    const statsObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          statNumbers.forEach(function (el, i) {
+            el.style.animationDelay = (i * 0.12) + 's';
+            el.classList.add('animate');
+          });
+          statsObserver.disconnect();
+        }
+      });
+    }, { threshold: 0.3 });
+
+    if (statsStrip) statsObserver.observe(statsStrip);
+
+    /* Stagger benefit cards on scroll */
+    const cardObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.style.opacity = '1';
+          e.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.benefit-card').forEach(function (card, i) {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(16px)';
+      card.style.transition = 'opacity 0.45s ease ' + (i * 0.07) + 's, transform 0.45s ease ' + (i * 0.07) + 's';
+      cardObserver.observe(card);
+    });
+  </script>
+
+</body>
+</html>

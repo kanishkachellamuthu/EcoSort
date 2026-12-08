@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Citizen Chat Assistant – EcoSort</title>
+  <meta name="description" content="AI Waste Assistant – Ask questions about waste items and get instant bin guidance in English, Tamil, and Hindi." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --wet-green: #4CAF50;
+      --dry-blue: #2196F3;
+      --haz-red: #F44336;
+      --ewaste-purple: #9C27B0;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-light: #21262d;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2ea043;
+      --user-bubble: #1f6feb;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1rem 0.8rem 1.5rem;
+    }
+
+    /* Top Navigation Bar */
+    .top-bar {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.42rem 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    .back-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--surface-light);
+    }
+
+    .top-right-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .hid-badge {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.42rem 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+
+    .hid-badge span.hid-val {
+      color: #58a6ff;
+      font-weight: 700;
+    }
+
+    /* Language Switcher */
+    .lang-switcher {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 0.32rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      color: var(--text);
+    }
+
+    .lang-btn.active {
+      background: #238636;
+      color: #fff;
+    }
+
+    /* Chat Container */
+    .chat-card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 100px);
+      max-height: 780px;
+      min-height: 520px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+    }
+
+    /* Chat Header */
+    .chat-header {
+      padding: 0.9rem 1.25rem;
+      background: rgba(22, 27, 34, 0.95);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chat-header-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .bot-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2ea043, #238636);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 2px 8px rgba(46, 160, 67, 0.35);
+      flex-shrink: 0;
+    }
+
+    .chat-header-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--wet-green);
+      display: inline-block;
+      box-shadow: 0 0 8px var(--wet-green);
+    }
+
+    .chat-header-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .btn-clear {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 0.3rem 0.55rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-clear:hover {
+      color: var(--text);
+      border-color: var(--muted);
+    }
+
+    /* Quick Suggestions Strip */
+    .chips-wrapper {
+      padding: 0.6rem 1rem;
+      background: rgba(13, 17, 23, 0.6);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+
+    .chips-wrapper::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.35rem 0.75rem;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent);
+      background: var(--surface-light);
+      transform: translateY(-1px);
+    }
+
+    /* Messages Scroll Area */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.2rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      scroll-behavior: smooth;
+    }
+
+    /* Message Rows */
+    .msg-row {
+      display: flex;
+      gap: 0.65rem;
+      max-width: 88%;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .msg-row.bot {
+      align-self: flex-start;
+    }
+
+    .msg-row.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .msg-row.bot .msg-avatar {
+      background: #238636;
+    }
+
+    .msg-row.user .msg-avatar {
+      background: #1f6feb;
+    }
+
+    .msg-bubble {
+      padding: 0.8rem 1rem;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      word-break: break-word;
+      position: relative;
+    }
+
+    .msg-row.user .msg-bubble {
+      background: var(--user-bubble);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-row.bot .msg-bubble {
+      background: var(--surface-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    /* Bot Result Card inside bubble */
+    .result-card {
+      border-radius: 12px;
+      padding: 0.9rem;
+      margin-top: 0.5rem;
+      border: 1.5px solid transparent;
+      background: rgba(13, 17, 23, 0.7);
+    }
+
+    .result-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .bin-badge-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .bin-icon-lg {
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+
+    .bin-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.01em;
+    }
+
+    .bin-color-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.18rem 0.55rem;
+      border-radius: 99px;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .conf-badge {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #58a6ff;
+      border: 1px solid rgba(88, 166, 255, 0.3);
+      white-space: nowrap;
+    }
+
+    .tips-header {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 0.65rem 0 0.4rem;
+    }
+
+    .tips-ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .tips-ul li {
+      font-size: 0.84rem;
+      line-height: 1.45;
+      padding-left: 1.25rem;
+      position: relative;
+      color: var(--text);
+    }
+
+    .tips-ul li::before {
+      content: '●';
+      position: absolute;
+      left: 0.1rem;
+      font-size: 0.55rem;
+      top: 0.35em;
+      color: var(--tip-dot, var(--wet-green));
+    }
+
+    .item-match-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+
+    /* Typing indicator */
+    .typing-row {
+      display: none;
+      align-self: flex-start;
+      align-items: center;
+      gap: 0.65rem;
+      max-width: 80%;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .typing-row.active {
+      display: flex;
+    }
+
+    .typing-bubble {
+      padding: 0.65rem 0.95rem;
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      border-bottom-left-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      animation: bounce 1.3s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .typing-dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes bounce {
+      0%, 80%, 100% {
+        transform: translateY(0);
+        opacity: 0.4;
+      }
+      40% {
+        transform: translateY(-5px);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Chat Input Area */
+    .chat-input-bar {
+      padding: 0.85rem 1rem;
+      background: rgba(22, 27, 34, 0.95);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      font-size: 0.95rem;
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .chat-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(46, 160, 67, 0.2);
+    }
+
+    .chat-input::placeholder {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .btn-send {
+      background: #238636;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.75rem 1.2rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-send:hover {
+      background: #2ea043;
+    }
+
+    .btn-send:active {
+      transform: scale(0.97);
+    }
+
+    .btn-send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 0.5rem 0.4rem 1rem;
+      }
+      .chat-card {
+        height: calc(100vh - 75px);
+        border-radius: 12px;
+      }
+      .msg-row {
+        max-width: 94%;
+      }
+      .chat-header {
+        padding: 0.75rem 0.9rem;
+      }
+      .chat-input-bar {
+        padding: 0.6rem 0.75rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Top Navigation & Language Switcher -->
+  <div class="top-bar">
+    <a href="citizen-home.html" class="back-btn" id="btn-back">
+      <span>←</span> <span id="back-text">Back to Home</span>
+    </a>
+
+    <div class="top-right-group">
+      <!-- Household ID Badge -->
+      <div class="hid-badge" id="hid-container" title="Current Household ID">
+        <span id="hid-label-prefix">Household:</span>
+        <span class="hid-val" id="hid-label">101</span>
+      </div>
+
+      <!-- Language Toggle: Tamil | Hindi | English -->
+      <div class="lang-switcher" role="group" aria-label="Language selector">
+        <button class="lang-btn active" data-lang="en" id="lang-en">English</button>
+        <button class="lang-btn" data-lang="ta" id="lang-ta">தமிழ்</button>
+        <button class="lang-btn" data-lang="hi" id="lang-hi">हिंदी</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Application Card -->
+  <div class="chat-card">
+    <!-- Chat Header -->
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <div class="bot-avatar">🤖</div>
+        <div>
+          <div class="chat-header-title">
+            <span id="header-title">EcoSort Waste Chat</span>
+            <span class="status-dot" title="ML Model Online"></span>
+          </div>
+          <div class="chat-header-sub" id="header-sub">Ask anything about waste segregation & disposal</div>
+        </div>
+      </div>
+      <button class="btn-clear" id="btn-clear" title="Clear conversation history">Clear Chat</button>
+    </div>
+
+    <!-- Quick Suggestion Chips Strip -->
+    <div class="chips-wrapper" id="chips-container">
+      <!-- Populated dynamically via JS -->
+    </div>
+
+    <!-- Messages Log Area -->
+    <div class="chat-messages" id="chat-messages">
+      <!-- Initial greeting populated dynamically -->
+    </div>
+
+    <!-- Typing Indicator -->
+    <div class="typing-row" id="typing-indicator">
+      <div class="msg-avatar" style="background:#238636;">🤖</div>
+      <div class="typing-bubble">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>
+
+    <!-- Message Input Bar -->
+    <form class="chat-input-bar" id="chat-form">
+      <input type="text" id="chat-input" class="chat-input" placeholder="Type a waste item or question..."
+        autocomplete="off" aria-label="Type waste query" />
+      <button type="submit" class="btn-send" id="btn-send">
+        <span id="send-label">Send</span> ➔
+      </button>
+    </form>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. HOUSEHOLD ID SESSION & PERSISTENCE
+       ========================================================================== */
+    let householdId = sessionStorage.getItem('householdId') || localStorage.getItem('householdId');
+    if (!householdId) {
+      householdId = '101'; // Default demo household ID
+      sessionStorage.setItem('householdId', householdId);
+    }
+    const hidLabel = document.getElementById('hid-label');
+    if (hidLabel) hidLabel.textContent = householdId;
+
+    /* ==========================================================================
+       2. MULTILINGUAL DICTIONARY (English, Tamil, Hindi)
+       ========================================================================== */
+    const I18N = {
+      en: {
+        backText: 'Back to Home',
+        hidPrefix: 'Household:',
+        headerTitle: 'EcoSort Waste Chat',
+        headerSub: 'Ask anything about waste segregation & disposal',
+        clearBtn: 'Clear Chat',
+        placeholder: 'Type a waste item (e.g. banana peel, plastic bottle)...',
+        sendLabel: 'Send',
+        welcome: '👋 Hello! I am your <strong>EcoSort Waste Segregation Assistant</strong>. Type any item (e.g., "where do banana peels go", "plastic bottle", "old battery") to know the exact bin and proper disposal instructions.',
+        tipsHeading: 'Preparation Tips:',
+        detectedText: 'Identified Waste:',
+        confidenceText: 'Confidence',
+        errFetch: 'Unable to connect to the EcoSort ML service at http://localhost:5000/predict. Please check that the server is running.',
+        quickChips: [
+          { label: '🍌 Banana peels', query: 'where do banana peels go' },
+          { label: '🧴 Plastic bottle', query: 'plastic bottle' },
+          { label: '🔋 Old battery', query: 'old battery' },
+          { label: '💊 Expired medicine', query: 'expired medicine' },
+          { label: '📦 Cardboard box', query: 'cardboard box' },
+          { label: '🥛 Milk packet', query: 'milk packet' }
+        ],
+        bins: {
+          wet: {
+            name: 'Wet Waste Bin',
+            colorName: 'Green Bin',
+            colorWord: 'Green',
+            hex: '#4CAF50',
+            bgHex: 'rgba(76, 175, 80, 0.18)',
+            icon: '🟢',
+            tips: [
+              'Drain excess liquids and gravy before disposal',
+              'Wrap in scrap paper or newspaper to avoid smell',
+              'Never mix with plastic bags or wrappers'
+            ]
+          },
+          dry: {
+            name: 'Dry Waste Bin',
+            colorName: 'Blue Bin',
+            colorWord: 'Blue',
+            hex: '#2196F3',
+            bgHex: 'rgba(33, 150, 243, 0.18)',
+            icon: '🔵',
+            tips: [
+              'Rinse containers to remove food or liquid residue',
+              'Flatten cardboard cartons and crush bottles to save space',
+              'Separate plastic caps and metal lids if different materials'
+            ]
+          },
+          ewaste: {
+            name: 'E-Waste Bin',
+            colorName: 'Purple Bin',
+            colorWord: 'Purple',
+            hex: '#9C27B0',
+            bgHex: 'rgba(156, 39, 176, 0.18)',
+            icon: '🟣',
+            tips: [
+              'Remove detachable batteries before dropping off devices',
+              'Bundle wires and accessories together with the device',
+              'Do not crush, incinerate, or break open electronic components'
+            ]
+          },
+          hazardous: {
+            name: 'Hazardous Waste Bin',
+            colorName: 'Red Bin',
+            colorWord: 'Red',
+            hex: '#F44336',
+            bgHex: 'rgba(244, 67, 54, 0.18)',
+            icon: '🔴',
+            tips: [
+              'Keep chemicals and liquids tightly sealed in original labeled containers',
+              'Wrap sharp items (needles, blades) in puncture-resistant packaging',
+              'Never mix different chemical products or solvents together'
+            ]
+          }
+        }
+      },
+      ta: {
+        backText: 'முகப்புக்கு திரும்பு',
+        hidPrefix: 'வீட்டு எண்:',
+        headerTitle: 'கழிவு வழிகாட்டி உரையாடல்',
+        headerSub: 'கழிவு மேலாண்மை மற்றும் தொட்டி விவரங்களை கேளுங்கள்',
+        clearBtn: 'அழி',
+        placeholder: 'கழிவுப் பொருள் அல்லது கேள்வியை தட்டச்சு செய்க...',
+        sendLabel: 'அனுப்பு',
+        welcome: '👋 வணக்கம்! நான் உங்கள் <strong>EcoSort கழிவு வழிகாட்டி</strong>. எந்த கழிவை எந்த தொட்டியில் போட வேண்டும் என்று கேளுங்கள் (எ.கா: "வாழைப்பழ தோல்", "பிளாஸ்டிக் பாட்டில்", "பழைய பேட்டரி").',
+        tipsHeading: 'ஆயத்த குறிப்புகள்:',
+        detectedText: 'கண்டறியப்பட்ட கழிவு:',
+        confidenceText: 'துல்லியம்',
+        errFetch: 'சர்வர் இணைப்பு தோல்வியடைந்தது. http://localhost:5000 இயங்குகிறதா என சரிபார்க்கவும்.',
+        quickChips: [
+          { label: '🍌 வாழைப்பழ தோல் எங்கே?', query: 'where do banana peels go' },
+          { label: '🧴 பிளாஸ்டிக் பாட்டில்', query: 'plastic bottle' },
+          { label: '🔋 பழைய பேட்டரி', query: 'old battery' },
+          { label: '💊 காலாவதியான மருந்து', query: 'expired medicine' },
+          { label: '📦 அட்டைப் பெட்டி', query: 'cardboard box' },
+          { label: '🥛 பால் பாக்கெட்', query: 'milk packet' }
+        ],
+        bins: {
+          wet: {
+            name: 'ஈரக் கழிவுத் தொட்டி',
+            colorName: 'பச்சை தொட்டி',
+            colorWord: 'பச்சை',
+            hex: '#4CAF50',
+            bgHex: 'rgba(76, 175, 80, 0.18)',
+            icon: '🟢',
+            tips: [
+              'சாக்கடை மற்றும் திரவங்களை வடிகட்டிய பின் போடுங்கள்',
+              'துர்நாற்றத்தைத் தவிர்க்க செய்தித்தாள் கொண்டு மடிக்கவும்',
+              'பிளாஸ்டிக் கவர்கள் மற்றும் ரப்பர் வளையங்களை சேர்க்க வேண்டாம்'
+            ]
+          },
+          dry: {
+            name: 'உலர் கழிவுத் தொட்டி',
+            colorName: 'நீல தொட்டி',
+            colorWord: 'நீலம்',
+            hex: '#2196F3',
+            bgHex: 'rgba(33, 150, 243, 0.18)',
+            icon: '🔵',
+            tips: [
+              'உணவுக் கறைகளை கழுவி உலர்த்திப் போடுங்கள்',
+              'இடத்தை மிச்சப்படுத்த அட்டைப்பெட்டிகளை தட்டையாக்குங்கள்',
+              'பிளாஸ்டிக் மூடிகளைப் பிரித்துப் போடுங்கள்'
+            ]
+          },
+          ewaste: {
+            name: 'மின்னணுக் கழிவுத் தொட்டி',
+            colorName: 'ஊதா தொட்டி',
+            colorWord: 'ஊதா',
+            hex: '#9C27B0',
+            bgHex: 'rgba(156, 39, 176, 0.18)',
+            icon: '🟣',
+            tips: [
+              'சாதனங்களிலிருந்து பேட்டரிகளை அகற்றி தனியாக வைக்கவும்',
+              'சார்ஜர் மற்றும் ஒயர்களை ஒன்றாக இணைத்துப் போடுங்கள்',
+              'எலக்ட்ரானிக் பாகங்களை உடைக்கவோ எரிக்கவோ கூடாது'
+            ]
+          },
+          hazardous: {
+            name: 'அபாயகரமான கழிவுத் தொட்டி',
+            colorName: 'சிவப்பு தொட்டி',
+            colorWord: 'சிவப்பு',
+            hex: '#F44336',
+            bgHex: 'rgba(244, 67, 54, 0.18)',
+            icon: '🔴',
+            tips: [
+              'ரசாயனங்களை அசல் மூடியுடன் இறுக்கமாக மூடி வைக்கவும்',
+              'ஊசி மற்றும் கத்திகளை கடினமான பெட்டியில் வைத்து மூடவும்',
+              'பல்வேறு ரசாயனங்களை ஒன்றாக கலக்க வேண்டாம்'
+            ]
+          }
+        }
+      },
+      hi: {
+        backText: 'मुख्य पृष्ठ पर जाएं',
+        hidPrefix: 'परिवार आईडी:',
+        headerTitle: 'इकोसॉर्ट कचरा चैट',
+        headerSub: 'कचरा पृथक्करण एवं सही डिब्बे की जानकारी प्राप्त करें',
+        clearBtn: 'साफ करें',
+        placeholder: 'कचरे का नाम या प्रश्न लिखें (उदा: केला, बोतल)...',
+        sendLabel: 'भेजें',
+        welcome: '👋 नमस्ते! मैं आपका <strong>इकोसॉर्ट कचरा सहायक</strong> हूँ। मुझसे पूछें कि कौन सा कचरा किस डिब्बे में डालना है (उदा: "केले का छिलका", "प्लास्टिक की बोतल", "पुरानी बैटरी")।',
+        tipsHeading: 'तैयारी के निर्देश:',
+        detectedText: 'पहचाना गया कचरा:',
+        confidenceText: 'सटीकता',
+        errFetch: 'सर्वर से संपर्क नहीं हो सका। कृपया जांचें कि http://localhost:5000 चल रहा है।',
+        quickChips: [
+          { label: '🍌 केले का छिलका कहाँ?', query: 'where do banana peels go' },
+          { label: '🧴 प्लास्टिक बोतल', query: 'plastic bottle' },
+          { label: '🔋 पुरानी बैटरी', query: 'old battery' },
+          { label: '💊 पुरानी दवाइयां', query: 'expired medicine' },
+          { label: '📦 गत्ते का डिब्बा', query: 'cardboard box' },
+          { label: '🥛 दूध का पैकेट', query: 'milk packet' }
+        ],
+        bins: {
+          wet: {
+            name: 'गीला कचरा डिब्बा',
+            colorName: 'हरा डिब्बा',
+            colorWord: 'हरा',
+            hex: '#4CAF50',
+            bgHex: 'rgba(76, 175, 80, 0.18)',
+            icon: '🟢',
+            tips: [
+              'कचरा डालने से पहले अतिरिक्त तरल या पानी निकाल लें',
+              'बदबू रोकने के लिए अखबार में लपेटकर डालें',
+              'प्लास्टिक थैली या पन्नी के साथ बिल्कुल न मिलाएं'
+            ]
+          },
+          dry: {
+            name: 'सूखा कचरा डिब्बा',
+            colorName: 'नीला डिब्बा',
+            colorWord: 'नीला',
+            hex: '#2196F3',
+            bgHex: 'rgba(33, 150, 243, 0.18)',
+            icon: '🔵',
+            tips: [
+              'कंटेनर को धोकर सूखा लें ताकि बदबू या कीड़े न लगें',
+              'स्थान बचाने के लिए गत्ते और बोतलों को दबाकर चपटा करें',
+              'बोतल के ढक्कन अलग कर लें यदि वे अन्य सामग्री के हैं'
+            ]
+          },
+          ewaste: {
+            name: 'ई-कचरा डिब्बा',
+            colorName: 'बैंगनी डिब्बा',
+            colorWord: 'बैंगनी',
+            hex: '#9C27B0',
+            bgHex: 'rgba(156, 39, 176, 0.18)',
+            icon: '🟣',
+            tips: [
+              'उपकरणों से निकाली जा सकने वाली बैटरियों को अलग कर लें',
+              'तारों और चार्जर को उपकरण के साथ सुरक्षित रूप से रखें',
+              'इलेक्ट्रॉनिक पार्ट्स को जलाएं या तोड़ें नहीं'
+            ]
+          },
+          hazardous: {
+            name: 'हानिकारक कचरा डिब्बा',
+            colorName: 'लाल डिब्बा',
+            colorWord: 'लाल',
+            hex: '#F44336',
+            bgHex: 'rgba(244, 67, 54, 0.18)',
+            icon: '🔴',
+            tips: [
+              'रसायनों और दवाओं को उनके मूल लेबल वाले डिब्बे में ही रखें',
+              'सुई और नुकीली वस्तुओं को सख्त डिब्बे में सुरक्षित बंद करें',
+              'अलग-अलग रसायनों को कभी भी आपस में न मिलाएं'
+            ]
+          }
+        }
+      }
+    };
+
+    let currentLang = 'en';
+
+    /* ==========================================================================
+       3. DOM REFERENCES
+       ========================================================================== */
+    const chatMessages = document.getElementById('chat-messages');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+    const btnSend = document.getElementById('btn-send');
+    const btnClear = document.getElementById('btn-clear');
+    const typingIndicator = document.getElementById('typing-indicator');
+    const chipsContainer = document.getElementById('chips-container');
+    const backText = document.getElementById('back-text');
+    const hidPrefix = document.getElementById('hid-label-prefix');
+    const headerTitle = document.getElementById('header-title');
+    const headerSub = document.getElementById('header-sub');
+    const sendLabel = document.getElementById('send-label');
+
+    /* ==========================================================================
+       4. LANGUAGE TOGGLE IMPLEMENTATION
+       ========================================================================== */
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      currentLang = lang;
+
+      // Update button active states
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+
+      const t = I18N[lang];
+      backText.textContent = t.backText;
+      hidPrefix.textContent = t.hidPrefix;
+      headerTitle.textContent = t.headerTitle;
+      headerSub.textContent = t.headerSub;
+      btnClear.textContent = t.clearBtn;
+      chatInput.placeholder = t.placeholder;
+      sendLabel.textContent = t.sendLabel;
+
+      renderChips();
+
+      // If only welcome message is present, refresh it
+      if (chatMessages.children.length <= 1) {
+        resetChatMessages();
+      }
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+    });
+
+    function renderChips() {
+      chipsContainer.innerHTML = '';
+      const chips = I18N[currentLang].quickChips;
+      chips.forEach(chip => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip-btn';
+        btn.textContent = chip.label;
+        btn.addEventListener('click', () => {
+          chatInput.value = chip.query;
+          chatForm.dispatchEvent(new Event('submit'));
+        });
+        chipsContainer.appendChild(btn);
+      });
+    }
+
+    function resetChatMessages() {
+      chatMessages.innerHTML = '';
+      appendBotBubble(I18N[currentLang].welcome, true);
+    }
+
+    btnClear.addEventListener('click', () => {
+      resetChatMessages();
+      chatInput.focus();
+    });
+
+    /* ==========================================================================
+       5. CHAT MESSAGING & API INTEGRATION (http://localhost:5000/predict)
+       ========================================================================== */
+    function scrollToBottom() {
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function appendUserMessage(text) {
+      const row = document.createElement('div');
+      row.className = 'msg-row user';
+
+      const avatar = document.createElement('div');
+      avatar.className = 'msg-avatar';
+      avatar.textContent = '👤';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+      bubble.textContent = text;
+
+      row.appendChild(avatar);
+      row.appendChild(bubble);
+      chatMessages.appendChild(row);
+      scrollToBottom();
+    }
+
+    function appendBotBubble(htmlContent, isRaw = false) {
+      const row = document.createElement('div');
+      row.className = 'msg-row bot';
+
+      const avatar = document.createElement('div');
+      avatar.className = 'msg-avatar';
+      avatar.textContent = '🤖';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+      if (isRaw) {
+        bubble.innerHTML = htmlContent;
+      } else {
+        bubble.textContent = htmlContent;
+      }
+
+      row.appendChild(avatar);
+      row.appendChild(bubble);
+      chatMessages.appendChild(row);
+      scrollToBottom();
+    }
+
+    function normalizeBinKey(rawKey) {
+      if (!rawKey) return 'dry';
+      const clean = String(rawKey).toLowerCase().replace(/[^a-z]/g, '');
+      if (clean.includes('ewaste') || clean.includes('electronic')) return 'ewaste';
+      if (clean.includes('hazard') || clean.includes('toxic') || clean.includes('red')) return 'hazardous';
+      if (clean.includes('wet') || clean.includes('green') || clean.includes('organic')) return 'wet';
+      if (clean.includes('dry') || clean.includes('blue') || clean.includes('recycl')) return 'dry';
+      return 'dry';
+    }
+
+    function appendBotPredictionResult(data) {
+      const t = I18N[currentLang];
+      const binKey = normalizeBinKey(data.bin || data.label);
+      const binInfo = t.bins[binKey] || t.bins['dry'];
+
+      // Format confidence percentage
+      let confVal = parseFloat(data.confidence);
+      if (isNaN(confVal)) confVal = 90.0;
+      if (confVal <= 1.0) confVal = confVal * 100;
+      const confPct = Math.round(confVal);
+
+      // Custom tips: use backend tips if provided, else localized tips
+      const tipsList = (data.tips && Array.isArray(data.tips) && data.tips.length > 0 && currentLang === 'en')
+        ? data.tips
+        : binInfo.tips;
+
+      const row = document.createElement('div');
+      row.className = 'msg-row bot';
+
+      const avatar = document.createElement('div');
+      avatar.className = 'msg-avatar';
+      avatar.textContent = '🤖';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+
+      // Build card with Map: dry->blue, ewaste->purple, hazardous->red, wet->green
+      bubble.innerHTML = `
+        <div style="font-weight:600; margin-bottom: 0.35rem;">
+          ${t.detectedText} <span style="color:#58a6ff; text-transform:capitalize;">"${data.query || data.label || 'waste item'}"</span>
+        </div>
+        <div class="result-card" style="border-color:${binInfo.hex}; background:${binInfo.bgHex};">
+          <div class="result-card-header">
+            <div class="bin-badge-group">
+              <span class="bin-icon-lg">${binInfo.icon}</span>
+              <div>
+                <div class="bin-title" style="color:#fff;">${binInfo.name}</div>
+                <span class="bin-color-pill" style="border-color:${binInfo.hex}; color:#fff;">${binInfo.colorName}</span>
+              </div>
+            </div>
+            <div class="conf-badge" style="border-color:${binInfo.hex}; color:${binInfo.hex};">
+              ${confPct}% ${t.confidenceText}
+            </div>
+          </div>
+
+          ${data.warning ? `<div style="color:#ffc107; font-size:0.78rem; margin:0.4rem 0;">⚠️ ${data.warning}</div>` : ''}
+
+          <div class="tips-header" style="color:rgba(255,255,255,0.8);">${t.tipsHeading}</div>
+          <ul class="tips-ul" style="--tip-dot:${binInfo.hex};">
+            ${tipsList.map(tip => `<li>${tip}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+
+      row.appendChild(avatar);
+      row.appendChild(bubble);
+      chatMessages.appendChild(row);
+      scrollToBottom();
+    }
+
+    /* Form Submit Listener */
+    chatForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const query = chatInput.value.trim();
+      if (!query) return;
+
+      appendUserMessage(query);
+      chatInput.value = '';
+      btnSend.disabled = true;
+
+      // Show typing indicator
+      typingIndicator.classList.add('active');
+      scrollToBottom();
+
+      const API_URL = (window.location.origin && window.location.origin.includes(':5000'))
+        ? '/predict'
+        : 'http://localhost:5000/predict';
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Role': 'citizen',
+            'X-User-Id': householdId
+          },
+          body: JSON.stringify({
+            query: query,
+            text: query,
+            source_role: 'citizen',
+            user_id: householdId
+          })
+        });
+
+        const data = await response.json().catch(() => null);
+
+        typingIndicator.classList.remove('active');
+        btnSend.disabled = false;
+
+        if (!response.ok || !data) {
+          const errMsg = (data && data.error) ? data.error : I18N[currentLang].errFetch;
+          appendBotBubble(`⚠️ ${errMsg}`);
+          return;
+        }
+
+        // Render result card with bin, colour, confidence and preparation tips
+        appendBotPredictionResult(data);
+
+      } catch (err) {
+        console.error('Chat API Error:', err);
+        typingIndicator.classList.remove('active');
+        btnSend.disabled = false;
+        appendBotBubble(`⚠️ ${I18N[currentLang].errFetch}`);
+      }
+
+      chatInput.focus();
+    });
+
+    // Initialize UI
+    setLanguage('en');
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard – EcoSort</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --red: #F44336;
+      --red-dark: #D32F2F;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #4CAF50;
+      --blue: #2196F3;
+      --purple: #9C27B0;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+
+    /* Sidebar */
+    .sidebar { width: 260px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+    .sidebar-header { padding: 1.5rem; font-size: 1.5rem; font-weight: 900; color: var(--red); border-bottom: 1px solid var(--border); }
+    .nav { flex: 1; padding: 1rem 0; overflow-y: auto; }
+    .nav-item { display: block; padding: 0.8rem 1.5rem; color: var(--muted); text-decoration: none; font-weight: 500; cursor: pointer; transition: 0.2s; }
+    .nav-item:hover, .nav-item.active { background: rgba(244, 67, 54, 0.1); color: var(--red); border-left: 3px solid var(--red); }
+    .sidebar-footer { padding: 1rem; border-top: 1px solid var(--border); }
+    .btn-logout { width: 100%; padding: 0.8rem; background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 8px; cursor: pointer; font-weight: 600;}
+    .btn-logout:hover { background: #21262d; }
+
+    /* Main Content */
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .header { padding: 1.5rem; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .content { flex: 1; padding: 2rem; overflow-y: auto; display: none; }
+    .content.active { display: block; }
+
+    /* Dashboard Cards & Charts */
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
+    .card h3 { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.5rem; font-weight: 600;}
+    .card .value { font-size: 2.2rem; font-weight: 700; color: var(--text); }
+    
+    .chart-container { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; position: relative; height: 300px; }
+
+    /* Tables */
+    .table-container { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; margin-top: 1rem; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px;}
+    th, td { padding: 1rem 1.2rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.85rem; font-weight: 600; text-transform: uppercase; background: rgba(0,0,0,0.2);}
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    
+    .badge { padding: 0.3rem 0.6rem; border-radius: 99px; font-size: 0.75rem; font-weight: 600; }
+    .badge.citizen { background: rgba(76,175,80,0.2); color: var(--green); }
+    .badge.worker { background: rgba(33,150,243,0.2); color: var(--blue); }
+    .badge.open { background: rgba(244,67,54,0.2); color: var(--red); }
+    .badge.resolved { background: rgba(76,175,80,0.2); color: var(--green); }
+
+    .thumbnail { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); cursor: pointer;}
+  </style>
+</head>
+<body>
+
+  <script>
+    const adminId = sessionStorage.getItem('adminId');
+    if (!adminId) { window.location.href = 'login-admin.html'; }
+  </script>
+
+  <aside class="sidebar">
+    <div class="sidebar-header">EcoSort Admin</div>
+    <nav class="nav">
+      <a class="nav-item active" onclick="showTab('dashboard', this)">Dashboard</a>
+      <a class="nav-item" onclick="showTab('reports', this); loadReports();">Worker Reports</a>
+      <a class="nav-item" onclick="showTab('scans', this); loadScans();">All Scans</a>
+      <a class="nav-item" onclick="showTab('complaints', this); loadComplaints();">Complaints</a>
+      <a class="nav-item" onclick="showTab('messages', this); loadMessages();">Messages</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="header">
+      <h2 id="page-title">Admin Dashboard</h2>
+    </header>
+
+    <!-- DASHBOARD -->
+    <div id="tab-dashboard" class="content active">
+      <div class="grid-4">
+        <div class="card">
+          <h3>Reports Today</h3>
+          <div class="value" id="kpi-reports">0</div>
+        </div>
+        <div class="card">
+          <h3>Total Scans</h3>
+          <div class="value" id="kpi-scans">0</div>
+        </div>
+        <div class="card">
+          <h3>Open Complaints</h3>
+          <div class="value" id="kpi-complaints" style="color: var(--red)">0</div>
+        </div>
+        <div class="card">
+          <h3>Bins Full</h3>
+          <div class="value" id="kpi-bins" style="color: var(--orange)">0</div>
+        </div>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+        <div class="chart-container">
+          <canvas id="chart-scans"></canvas>
+        </div>
+        <div class="chart-container">
+          <canvas id="chart-roles"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- WORKER REPORTS -->
+    <div id="tab-reports" class="content">
+      <div class="table-container">
+        <table id="table-reports">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Worker ID</th>
+              <th>Areas Visited</th>
+              <th>Scans Done</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ALL SCANS -->
+    <div id="tab-scans" class="content">
+      <div class="table-container">
+        <table id="table-scans">
+          <thead>
+            <tr>
+              <th>Thumb</th>
+              <th>Role</th>
+              <th>User ID</th>
+              <th>Area / Citizen Ref</th>
+              <th>Category</th>
+              <th>Conf.</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- COMPLAINTS -->
+    <div id="tab-complaints" class="content">
+      <div class="table-container">
+        <table id="table-complaints">
+          <thead>
+            <tr>
+              <th>Source</th>
+              <th>User ID</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div id="tab-messages" class="content">
+      <div class="table-container">
+        <table id="table-messages">
+          <thead>
+            <tr>
+              <th>Role</th>
+              <th>Name</th>
+              <th>Subject</th>
+              <th>Message</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Tab switching
+    function showTab(tabId, el) {
+      document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      if (el) el.classList.add('active');
+      document.getElementById('page-title').textContent = el ? el.textContent : 'Dashboard';
+    }
+
+    function logout() {
+      sessionStorage.clear();
+      window.location.href = 'login-admin.html';
+    }
+
+    const API_BASE = (window.location.protocol.startsWith('http') && window.location.port === '5000') ? '' : 'http://127.0.0.1:5000';
+
+    async function apiFetch(url, options = {}) {
+      if (!options.headers) options.headers = {};
+      options.headers['X-Role'] = 'admin';
+      options.headers['X-User-Id'] = adminId;
+      const res = await fetch(API_BASE + url, options);
+      return res.json();
+    }
+
+    async function loadDashboardStats() {
+      const data = await apiFetch('/api/admin/dashboard-stats');
+      if (!data || data.error) return;
+      document.getElementById('kpi-reports').textContent = data.reports_today || data.reports_submitted_today || 0;
+      document.getElementById('kpi-scans').textContent = data.scans_today || data.total_scans_today || 0;
+      document.getElementById('kpi-complaints').textContent = data.open_complaints || 0;
+      document.getElementById('kpi-bins').textContent = data.bins_full || data.bins_full_count || 0;
+      
+      // Dynamic Charts (Chart.js)
+      Chart.defaults.color = '#8b949e';
+      Chart.defaults.borderColor = '#30363d';
+      
+      const catData = data.category_distribution || { wet: 0, dry: 0, ewaste: 0, hazardous: 0 };
+      new Chart(document.getElementById('chart-scans'), {
+        type: 'bar',
+        data: {
+          labels: ['Wet', 'Dry', 'E-Waste', 'Hazardous'],
+          datasets: [{
+            label: 'Scans by Category',
+            data: [catData.wet || 0, catData.dry || 0, catData.ewaste || 0, catData.hazardous || 0],
+            backgroundColor: ['#4CAF50', '#2196F3', '#9C27B0', '#F44336']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+      
+      const roleData = data.role_distribution || { citizen: 0, worker: 0 };
+      new Chart(document.getElementById('chart-roles'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Citizen', 'Worker'],
+          datasets: [{
+            data: [roleData.citizen || 0, roleData.worker || 0],
+            backgroundColor: ['#4CAF50', '#2196F3'],
+            borderWidth: 0
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    async function loadReports() {
+      const data = await apiFetch('/api/admin/reports');
+      const tbody = document.querySelector('#table-reports tbody');
+      tbody.innerHTML = data.reports?.map(r => `
+        <tr>
+          <td>${r.report_date}</td>
+          <td>${r.worker_name || r.worker_id}</td>
+          <td>${r.areas_visited}</td>
+          <td>${r.scans_done ?? r.scans_count ?? 0}</td>
+          <td><span class="badge ${r.status === 'Submitted' ? 'open' : 'resolved'}">${r.status}</span></td>
+          <td><button onclick="alert('Report ID: ${r.id}\\nStatus: ${r.status}\\nTotal Time: ${r.total_time_mins} mins\\nNotes: ${r.notes || 'None'}')" style="background:transparent;border:1px solid #30363d;padding:0.3rem 0.6rem;border-radius:6px;color:#2196F3;cursor:pointer;">View</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" style="text-align:center;color:#8b949e;">No worker reports yet.</td></tr>';
+    }
+
+    async function loadScans() {
+      const data = await apiFetch('/api/admin/scans');
+      const tbody = document.querySelector('#table-scans tbody');
+      tbody.innerHTML = data.scans?.map(s => {
+        const timeStr = s.created_at || (s.ts ? new Date(s.ts * 1000).toLocaleString() : '-');
+        const role = s.source_role || s.role || 'citizen';
+        const areaStr = s.area_name || s.area || '-';
+        return `
+        <tr>
+          <td>${s.image_path ? `<img src="${s.image_path}" class="thumbnail" onclick="window.open('${s.image_path}')">` : '-'}</td>
+          <td><span class="badge ${role === 'citizen' ? 'citizen' : 'worker'}">${role.toUpperCase()}</span></td>
+          <td>${s.user_name || s.user_id}</td>
+          <td>${areaStr} / ${s.citizen_ref || '-'}</td>
+          <td style="text-transform:capitalize;">${s.category}</td>
+          <td>${s.confidence}%</td>
+          <td>${timeStr}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="7" style="text-align:center;color:#8b949e;">No scans recorded.</td></tr>';
+    }
+
+    async function loadComplaints() {
+      const data = await apiFetch('/api/complaints');
+      const tbody = document.querySelector('#table-complaints tbody');
+      tbody.innerHTML = data.complaints?.map(c => {
+        const role = c.source_role || c.raised_by_role || 'citizen';
+        return `
+        <tr>
+          <td><span class="badge ${role === 'citizen' ? 'citizen' : 'worker'}">${role.toUpperCase()}</span></td>
+          <td>${c.user_name || c.user_id}</td>
+          <td>${c.category}</td>
+          <td>${c.description}</td>
+          <td><span class="badge ${c.status === 'Open' ? 'open' : 'resolved'}">${c.status}</span></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="5" style="text-align:center;color:#8b949e;">No complaints registered.</td></tr>';
+    }
+
+    async function loadMessages() {
+      const data = await apiFetch('/api/contact');
+      const tbody = document.querySelector('#table-messages tbody');
+      tbody.innerHTML = data.messages?.map(m => {
+        const role = m.sender_role || m.role || 'citizen';
+        return `
+        <tr>
+          <td><span class="badge ${role === 'citizen' ? 'citizen' : 'worker'}">${role.toUpperCase()}</span></td>
+          <td>${m.sender_name || m.name}</td>
+          <td>${m.subject}</td>
+          <td>${m.message}</td>
+          <td><span class="badge ${m.status === 'Open' ? 'open' : 'resolved'}">${m.status || 'Open'}</span></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="5" style="text-align:center;color:#8b949e;">No messages found.</td></tr>';
+    }
+
+    loadDashboardStats();
+  </script>
+</body>
+</html>

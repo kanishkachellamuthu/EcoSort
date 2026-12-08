@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Citizen Complaints – EcoSort</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green: #4CAF50;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --orange: #FF9800;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); padding: 1.5rem; }
+
+    .top-bar { max-width: 600px; margin: 0 auto 1.5rem; }
+    .back-btn { color: var(--muted); text-decoration: none; border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.9rem; }
+    .back-btn:hover { color: var(--text); border-color: var(--green); }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; max-width: 600px; margin: 0 auto 2rem; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+    p.sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+    
+    .form-group { margin-bottom: 1rem; }
+    label { display: block; margin-bottom: 0.4rem; color: var(--muted); font-size: 0.9rem; }
+    input, select, textarea { width: 100%; padding: 0.8rem; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: 'Inter'; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--green); }
+    
+    .btn { padding: 0.8rem; background: var(--green); color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%; }
+    .btn:hover { opacity: 0.9; }
+
+    .complaint-list { display: flex; flex-direction: column; gap: 1rem; max-width: 600px; margin: 0 auto; }
+    .complaint-item { background: var(--surface); border: 1px solid var(--border); padding: 1rem; border-radius: 8px; }
+    .status { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .status.Open { background: rgba(255,152,0,0.2); color: var(--orange); }
+    .status.Resolved { background: rgba(76,175,80,0.2); color: var(--green); }
+    .c-desc { color: var(--text); font-size: 0.95rem; line-height: 1.5; }
+    .c-date { color: var(--muted); font-size: 0.8rem; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+
+  <script>
+    const householdId = sessionStorage.getItem('householdId');
+    if (!householdId) { window.location.href = 'login-citizen.html'; }
+  </script>
+
+  <div class="top-bar">
+    <a href="citizen-home.html" class="back-btn">← Home</a>
+  </div>
+
+  <div class="card">
+    <h1>Raise a Complaint</h1>
+    <p class="sub">Report missed collection or service issues.</p>
+    
+    <form id="comp-form">
+      <div class="form-group">
+        <label>Category</label>
+        <select id="cat" required>
+          <option value="Missed Collection">Missed Collection</option>
+          <option value="Worker Behavior">Worker Behavior</option>
+          <option value="Delay">Delay</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Area / Ward (Optional)</label>
+        <input type="text" id="area">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="desc" rows="4" required placeholder="Please describe the issue in detail..."></textarea>
+      </div>
+      <button type="submit" class="btn">Submit Complaint</button>
+    </form>
+  </div>
+
+  <h2 style="max-width: 600px; margin: 0 auto 1rem; font-size: 1.2rem;">Your Past Complaints</h2>
+  <div class="complaint-list" id="complaint-list">
+    <div style="color: var(--muted); text-align: center; padding: 1rem;">Loading...</div>
+  </div>
+
+  <script>
+    const API_BASE = (window.location.protocol.startsWith('http') && window.location.port === '5000') ? '' : 'http://127.0.0.1:5000';
+
+    document.getElementById('comp-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const formData = new FormData();
+      formData.append('category', document.getElementById('cat').value);
+      formData.append('area', document.getElementById('area').value);
+      formData.append('description', document.getElementById('desc').value);
+      
+      try {
+        const res = await fetch(API_BASE + '/api/complaints', {
+          method: 'POST',
+          body: formData,
+          headers: { 'X-Role': 'citizen', 'X-User-Id': householdId }
+        });
+        if (!res.ok) throw new Error('Failed to submit');
+        alert('Complaint submitted!');
+        e.target.reset();
+        loadComplaints();
+      } catch(err) {
+        alert(err.message);
+      }
+    });
+
+    async function loadComplaints() {
+      try {
+        const res = await fetch(API_BASE + '/api/complaints', {
+          headers: { 'X-Role': 'citizen', 'X-User-Id': householdId }
+        });
+        const data = await res.json();
+        const list = document.getElementById('complaint-list');
+        if (!data.complaints || data.complaints.length === 0) {
+          list.innerHTML = '<div style="color: var(--muted); text-align: center;">No complaints found.</div>';
+          return;
+        }
+        list.innerHTML = data.complaints.map(c => `
+          <div class="complaint-item">
+            <div class="status ${c.status}">${c.status}</div>
+            <div style="font-weight: 600; margin-bottom: 0.3rem;">${c.category}</div>
+            <div class="c-desc">${c.description}</div>
+            <div class="c-date">${c.created_at || (c.ts ? new Date(c.ts * 1000).toLocaleString() : '')}</div>
+          </div>
+        `).join('');
+      } catch(err) {
+        console.error(err);
+      }
+    }
+    
+    loadComplaints();
+  </script>
+</body>
+</html>

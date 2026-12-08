@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us – EcoSort</title>
+  <meta name="description" content="Get in touch with the EcoSort team. Report an issue, ask a question, or send us your feedback. We respond within one business day." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --wet-green:     #4CAF50;
+      --dry-blue:      #2196F3;
+      --haz-red:       #F44336;
+      --ewaste-purple: #9C27B0;
+      --bg:        #0d1117;
+      --surface:   #161b22;
+      --border:    #30363d;
+      --text:      #e6edf3;
+      --muted:     #8b949e;
+      --accent:    #4CAF50;
+      --red:       #F44336;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =============================================
+       NAVBAR
+       ============================================= */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13,17,23,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      height: 56px;
+    }
+
+    .nav-brand {
+      font-weight: 900;
+      font-size: 1.2rem;
+      background: linear-gradient(135deg, var(--wet-green) 0%, var(--dry-blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+    }
+
+    .nav-toggle {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 1.5rem;
+      padding: 0.25rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 0.4rem 0.7rem;
+      border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); background: var(--surface); }
+    .nav-links a.active { color: var(--accent); font-weight: 700; }
+
+    .nav-cta {
+      background: var(--accent) !important;
+      color: #fff !important;
+      font-weight: 700 !important;
+      padding: 0.4rem 1rem !important;
+    }
+
+    @media (max-width: 720px) {
+      .nav-toggle { display: block; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 56px; left: 0; right: 0;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0.75rem 1.5rem 1rem;
+        gap: 0.1rem;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { width: 100%; padding: 0.6rem 0.5rem; }
+    }
+
+    /* =============================================
+       LAYOUT
+       ============================================= */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 1.25rem 4rem;
+    }
+
+    /* =============================================
+       HERO
+       ============================================= */
+    .hero {
+      text-align: center;
+      padding: 4.5rem 1rem 3rem;
+      position: relative;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 10%; left: 50%;
+      transform: translateX(-50%);
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(76,175,80,0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(76,175,80,0.12);
+      border: 1px solid rgba(76,175,80,0.3);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 0.3rem 0.9rem;
+      margin-bottom: 1.2rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero h1 .accent {
+      background: linear-gradient(135deg, var(--wet-green), var(--dry-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 500px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* =============================================
+       CONTACT GRID (form + side panel)
+       ============================================= */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.75rem;
+      margin-top: 2.5rem;
+    }
+
+    @media (max-width: 820px) {
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+
+    /* =============================================
+       CONTACT FORM CARD
+       ============================================= */
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 2.25rem 2rem;
+    }
+
+    .form-card h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Field groups */
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 500px) {
+      .field-row { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field label .req { color: var(--haz-red); margin-left: 2px; }
+    .field label .opt { color: var(--muted); font-weight: 400; font-size: 0.75rem; margin-left: 4px; }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.93rem;
+      font-family: 'Inter', sans-serif;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(76,175,80,0.12);
+    }
+
+    .field input.error,
+    .field select.error,
+    .field textarea.error {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(244,67,54,0.12);
+    }
+
+    .field textarea { resize: vertical; min-height: 130px; }
+
+    .field select { appearance: none; cursor: pointer; }
+
+    /* Inline error text */
+    .field-error {
+      font-size: 0.78rem;
+      color: var(--red);
+      min-height: 1em;
+      display: none;
+    }
+    .field-error.visible { display: block; }
+
+    /* Char counter */
+    .char-counter {
+      font-size: 0.73rem;
+      color: var(--muted);
+      text-align: right;
+    }
+    .char-counter.warn { color: var(--haz-red); }
+
+    /* Submit button */
+    .btn-submit {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.9rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      margin-top: 0.5rem;
+    }
+    .btn-submit:hover  { opacity: 0.85; }
+    .btn-submit:active { transform: scale(0.98); }
+    .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Toast messages */
+    .toast {
+      display: none;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.9rem 1.1rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-top: 1rem;
+    }
+    .toast.success {
+      display: flex;
+      background: rgba(76,175,80,0.12);
+      border: 1px solid rgba(76,175,80,0.35);
+      color: var(--wet-green);
+    }
+    .toast.error {
+      display: flex;
+      background: rgba(244,67,54,0.12);
+      border: 1px solid rgba(244,67,54,0.3);
+      color: var(--red);
+    }
+
+    /* =============================================
+       SIDE PANEL
+       ============================================= */
+    .side-panel { display: flex; flex-direction: column; gap: 1.25rem; }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.6rem;
+    }
+
+    .info-card h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    .info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .info-item:last-child { margin-bottom: 0; }
+
+    .info-icon {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      background: rgba(76,175,80,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .info-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .info-text strong {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .info-text span {
+      font-size: 0.88rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Map placeholder */
+    .map-placeholder {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      height: 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 1rem;
+      /* TODO: Replace with real Google Maps embed iframe */
+    }
+
+    .map-placeholder .map-icon { font-size: 2rem; }
+
+    /* =============================================
+       FAQ ACCORDION
+       ============================================= */
+    .faq-section { margin-top: 4rem; }
+
+    .faq-section h2 {
+      font-size: clamp(1.3rem, 3vw, 1.8rem);
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .faq-section p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .faq-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .faq-question {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 1.1rem 1.25rem;
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 0.93rem;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      text-align: left;
+      gap: 1rem;
+      transition: color 0.2s;
+    }
+
+    .faq-question:hover { color: var(--accent); }
+
+    .faq-arrow {
+      font-size: 0.8rem;
+      color: var(--muted);
+      transition: transform 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .faq-item.open .faq-arrow { transform: rotate(180deg); }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, padding 0.2s ease;
+      padding: 0 1.25rem;
+    }
+
+    .faq-item.open .faq-answer {
+      max-height: 300px;
+      padding: 0 1.25rem 1.1rem;
+    }
+
+    .faq-answer p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .faq-answer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .faq-answer a:hover { text-decoration: underline; }
+
+    /* =============================================
+       FOOTER
+       ============================================= */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav role="navigation" aria-label="Citizen navigation">
+    <a href="index.html" class="nav-brand" aria-label="EcoSort home">EcoSort</a>
+    <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle menu">&#9776;</button>
+    <ul class="nav-links" id="nav-links" role="list">
+      <li><a href="why-ecosort.html">Why?</a></li>
+      <li><a href="benefits.html">Benefits</a></li>
+      <li><a href="causes.html">Causes</a></li>
+      <li><a href="contact.html" class="active" aria-current="page">Contact</a></li>
+      <li><a href="login-citizen.html" class="nav-cta">&#128247; Scan Now</a></li>
+    </ul>
+  </nav>
+
+  <main>
+
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="contact-hero-heading">
+      <div class="hero-badge">&#128140; Get In Touch</div>
+      <h1 id="contact-hero-heading">
+        Talk to the <span class="accent">EcoSort</span> Team
+      </h1>
+      <p class="hero-sub">
+        Have a question, spotted a bug, or want to report a waste issue on campus? We are here to help — we respond within one business day.
+      </p>
+    </section>
+
+    <!-- CONTACT GRID -->
+    <div class="contact-grid">
+
+      <!-- CONTACT FORM -->
+      <div class="form-card">
+        <h2>&#128139; Send Us a Message</h2>
+
+        <form id="contact-form" novalidate aria-label="Contact form">
+
+          <!-- Name + Email row -->
+          <div class="field-row">
+            <div class="field">
+              <label for="contact-name">
+                Full Name<span class="req" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="contact-name"
+                name="name"
+                placeholder="e.g. Arun Kumar"
+                autocomplete="name"
+                required
+                aria-required="true"
+                aria-describedby="name-error"
+              />
+              <span class="field-error" id="name-error" role="alert">Please enter your name.</span>
+            </div>
+
+            <div class="field">
+              <label for="contact-email">
+                Email<span class="req" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="email"
+                id="contact-email"
+                name="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+                aria-required="true"
+                aria-describedby="email-error"
+              />
+              <span class="field-error" id="email-error" role="alert">Please enter a valid email address.</span>
+            </div>
+          </div>
+
+          <!-- Phone + Subject row -->
+          <div class="field-row">
+            <div class="field">
+              <label for="contact-phone">
+                Phone<span class="opt">(optional)</span>
+              </label>
+              <input
+                type="tel"
+                id="contact-phone"
+                name="phone"
+                placeholder="+91 98765 43210"
+                autocomplete="tel"
+                aria-describedby="phone-error"
+              />
+              <span class="field-error" id="phone-error" role="alert">Enter a valid phone number.</span>
+            </div>
+
+            <div class="field">
+              <label for="contact-subject">
+                Subject<span class="req" aria-hidden="true">*</span>
+              </label>
+              <select
+                id="contact-subject"
+                name="subject"
+                required
+                aria-required="true"
+                aria-describedby="subject-error"
+              >
+                <option value="">— Select a subject —</option>
+                <option value="scan_issue">Problem with Scan / Classification</option>
+                <option value="bin_report">Report Overflowing Bin</option>
+                <option value="app_feedback">App Feedback</option>
+                <option value="general">General Enquiry</option>
+                <option value="other">Other</option>
+              </select>
+              <span class="field-error" id="subject-error" role="alert">Please select a subject.</span>
+            </div>
+          </div>
+
+          <!-- Message -->
+          <div class="field">
+            <label for="contact-message">
+              Message<span class="req" aria-hidden="true">*</span>
+            </label>
+            <textarea
+              id="contact-message"
+              name="message"
+              placeholder="Describe your issue or question in detail..."
+              maxlength="1000"
+              required
+              aria-required="true"
+              aria-describedby="message-error message-count"
+            ></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <span class="field-error" id="message-error" role="alert">Message must be at least 10 characters.</span>
+              <span class="char-counter" id="message-count" aria-live="polite">0 / 1000</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit" id="btn-contact-submit">
+            <span id="submit-text">&#9993; Send Message</span>
+            <span id="submit-spinner" style="display:none">&#8987; Sending…</span>
+          </button>
+
+          <!-- Status toasts -->
+          <div class="toast success" id="toast-success" role="status" aria-live="polite">
+            &#10003; Message sent! We will get back to you within one business day.
+          </div>
+          <div class="toast error" id="toast-error" role="alert" aria-live="assertive">
+            &#10007; <span id="toast-error-text">Something went wrong. Please try again.</span>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- SIDE PANEL -->
+      <aside class="side-panel" aria-label="Contact information">
+
+        <!-- Contact Info -->
+        <div class="info-card">
+          <h3>&#128205; Contact Information</h3>
+
+          <!-- TODO: Replace these placeholder values with real contact details -->
+          <div class="info-item">
+            <div class="info-icon" aria-hidden="true">&#127979;</div>
+            <div class="info-text">
+              <strong>Address</strong>
+              <!-- TODO: Update with actual address -->
+              <span>Kongu Engineering College<br />Perundurai, Erode – 638060<br />Tamil Nadu, India</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon" aria-hidden="true">&#128231;</div>
+            <div class="info-text">
+              <strong>Email</strong>
+              <!-- TODO: Update with actual email -->
+              <span><a href="mailto:ecosort@kec.ac.in" style="color:var(--accent);text-decoration:none">ecosort@kec.ac.in</a></span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon" aria-hidden="true">&#128222;</div>
+            <div class="info-text">
+              <strong>Phone</strong>
+              <!-- TODO: Update with actual phone number -->
+              <span>+91 04294 — XXXXXX</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon" aria-hidden="true">&#128337;</div>
+            <div class="info-text">
+              <strong>Working Hours</strong>
+              <!-- TODO: Update with actual working hours -->
+              <span>Mon – Fri, 9:00 AM – 5:00 PM IST</span>
+            </div>
+          </div>
+
+          <!-- TODO: Replace this placeholder with an actual Google Maps iframe embed -->
+          <div class="map-placeholder" role="img" aria-label="Map placeholder — replace with Google Maps embed">
+            <div class="map-icon" aria-hidden="true">&#128506;</div>
+            <span>Map coming soon</span>
+            <span style="font-size:0.72rem; color:var(--border)"><!-- TODO: embed Google Maps iframe here --></span>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="info-card">
+          <h3>&#128279; Quick Links</h3>
+          <ul style="list-style:none; display:flex; flex-direction:column; gap:0.6rem">
+            <li><a href="why-ecosort.html" style="color:var(--accent);text-decoration:none;font-size:0.88rem">&#8594; Why Smart Waste Segregation?</a></li>
+            <li><a href="benefits.html"   style="color:var(--accent);text-decoration:none;font-size:0.88rem">&#8594; Benefits</a></li>
+            <li><a href="causes.html"     style="color:var(--accent);text-decoration:none;font-size:0.88rem">&#8594; Causes</a></li>
+            <li><a href="login-citizen.html" style="color:var(--accent);text-decoration:none;font-size:0.88rem">&#8594; Start Scanning</a></li>
+          </ul>
+        </div>
+
+      </aside>
+    </div>
+
+    <!-- FAQ ACCORDION -->
+    <section class="faq-section" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">&#10067; Frequently Asked Questions</h2>
+      <p>Answers to the most common questions about EcoSort.</p>
+
+      <div class="faq-list" id="faq-list">
+
+        <div class="faq-item" id="faq-1">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-ans-1" id="faq-btn-1">
+            How do I scan a waste item?
+            <span class="faq-arrow" aria-hidden="true">&#9660;</span>
+          </button>
+          <div class="faq-answer" id="faq-ans-1" role="region" aria-labelledby="faq-btn-1">
+            <p>
+              Log in with your Household ID on the <a href="login-citizen.html">Citizen Login</a> page, then tap the <strong>Scan</strong> button. You can either take a new photo with your camera or upload an existing image from your gallery. EcoSort's AI model will classify the item and tell you which bin to use within one second.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item" id="faq-2">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-ans-2" id="faq-btn-2">
+            What types of waste can EcoSort classify?
+            <span class="faq-arrow" aria-hidden="true">&#9660;</span>
+          </button>
+          <div class="faq-answer" id="faq-ans-2" role="region" aria-labelledby="faq-btn-2">
+            <p>
+              EcoSort classifies waste into four categories: <strong>Wet/Organic</strong> (food scraps, garden waste), <strong>Dry/Recyclable</strong> (paper, plastic, metal, glass), <strong>Hazardous</strong> (batteries, chemicals, medicines, sharps), and <strong>E-waste</strong> (electronics, cables, chargers). The model was trained on thousands of real waste images.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item" id="faq-3">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-ans-3" id="faq-btn-3">
+            What should I do if the scan result seems wrong?
+            <span class="faq-arrow" aria-hidden="true">&#9660;</span>
+          </button>
+          <div class="faq-answer" id="faq-ans-3" role="region" aria-labelledby="faq-btn-3">
+            <p>
+              Try scanning again with a clearer, better-lit photo of the item against a plain background. If the result is still incorrect, use this <a href="contact.html">Contact</a> form to report the misclassification — select "Problem with Scan / Classification" as the subject and describe the item. We use reports like this to improve the model.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item" id="faq-4">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-ans-4" id="faq-btn-4">
+            How do I report an overflowing or damaged bin on campus?
+            <span class="faq-arrow" aria-hidden="true">&#9660;</span>
+          </button>
+          <div class="faq-answer" id="faq-ans-4" role="region" aria-labelledby="faq-btn-4">
+            <p>
+              Use the Contact form above and select <strong>"Report Overflowing Bin"</strong> as the subject. In the message, mention the bin location (building name, floor, or landmark). Your report goes directly to the EcoSort admin dashboard where the campus waste team can act on it.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item" id="faq-5">
+          <button class="faq-question" aria-expanded="false" aria-controls="faq-ans-5" id="faq-btn-5">
+            Is my data stored or shared anywhere?
+            <span class="faq-arrow" aria-hidden="true">&#9660;</span>
+          </button>
+          <div class="faq-answer" id="faq-ans-5" role="region" aria-labelledby="faq-btn-5">
+            <p>
+              EcoSort is a campus pilot and does not share data with third parties. Contact messages are stored in the EcoSort database so the admin team can respond to them. Scan images are processed in real time and are not permanently stored. No personal data beyond the Household ID is collected during scanning.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>EcoSort v0.1 &middot; Built for <a href="index.html">Kongu Engineering College</a> &middot; 2025</p>
+  </footer>
+
+  <script>
+    /* =============================================
+       MOBILE NAV TOGGLE
+       ============================================= */
+    const toggle = document.getElementById('nav-toggle');
+    const navLinks = document.getElementById('nav-links');
+
+    toggle.addEventListener('click', function () {
+      const isOpen = navLinks.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    navLinks.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        navLinks.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    /* =============================================
+       CHARACTER COUNTER FOR TEXTAREA
+       ============================================= */
+    const msgArea  = document.getElementById('contact-message');
+    const msgCount = document.getElementById('message-count');
+
+    msgArea.addEventListener('input', function () {
+      const len = msgArea.value.length;
+      msgCount.textContent = len + ' / 1000';
+      msgCount.classList.toggle('warn', len > 900);
+    });
+
+    /* =============================================
+       CLIENT-SIDE FORM VALIDATION
+       ============================================= */
+    function showError(inputId, errorId, show) {
+      const input = document.getElementById(inputId);
+      const errEl = document.getElementById(errorId);
+      if (show) {
+        input.classList.add('error');
+        errEl.classList.add('visible');
+      } else {
+        input.classList.remove('error');
+        errEl.classList.remove('visible');
+      }
+    }
+
+    /* Clear error on input */
+    ['contact-name', 'contact-email', 'contact-phone', 'contact-subject', 'contact-message']
+      .forEach(function (id) {
+        const el = document.getElementById(id);
+        el.addEventListener('input', function () { el.classList.remove('error'); });
+        el.addEventListener('change', function () { el.classList.remove('error'); });
+      });
+
+    function validateForm() {
+      let valid = true;
+
+      const name = document.getElementById('contact-name').value.trim();
+      showError('contact-name', 'name-error', name.length < 2);
+      if (name.length < 2) valid = false;
+
+      const email = document.getElementById('contact-email').value.trim();
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      showError('contact-email', 'email-error', !emailOk);
+      if (!emailOk) valid = false;
+
+      // Phone: optional, but if entered must be reasonable
+      const phone = document.getElementById('contact-phone').value.trim();
+      const phoneOk = phone === '' || /^[+\d\s\-()]{7,15}$/.test(phone);
+      showError('contact-phone', 'phone-error', !phoneOk);
+      if (!phoneOk) valid = false;
+
+      const subject = document.getElementById('contact-subject').value;
+      showError('contact-subject', 'subject-error', subject === '');
+      if (subject === '') valid = false;
+
+      const msg = document.getElementById('contact-message').value.trim();
+      showError('contact-message', 'message-error', msg.length < 10);
+      if (msg.length < 10) valid = false;
+
+      return valid;
+    }
+
+    /* =============================================
+       FORM SUBMIT – POST to /api/contact
+       ============================================= */
+    document.getElementById('contact-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      // Hide previous toasts
+      document.getElementById('toast-success').style.display = 'none';
+      document.getElementById('toast-error').style.display   = 'none';
+
+      if (!validateForm()) return;
+
+      const btn         = document.getElementById('btn-contact-submit');
+      const submitText  = document.getElementById('submit-text');
+      const submitSpin  = document.getElementById('submit-spinner');
+
+      btn.disabled      = true;
+      submitText.style.display = 'none';
+      submitSpin.style.display = 'inline';
+
+      const payload = {
+        name:    document.getElementById('contact-name').value.trim(),
+        email:   document.getElementById('contact-email').value.trim(),
+        phone:   document.getElementById('contact-phone').value.trim() || null,
+        subject: document.getElementById('contact-subject').value,
+        message: document.getElementById('contact-message').value.trim()
+      };
+
+      try {
+        const API_BASE = (window.location.protocol.startsWith('http') && window.location.port === '5000') ? '' : 'http://127.0.0.1:5000';
+        const res  = await fetch(API_BASE + '/api/contact', {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.error || 'Server error');
+
+        // SUCCESS
+        document.getElementById('contact-form').reset();
+        msgCount.textContent = '0 / 1000';
+        document.getElementById('toast-success').style.display = 'flex';
+
+        // Scroll toast into view
+        document.getElementById('toast-success').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      } catch (err) {
+        document.getElementById('toast-error-text').textContent =
+          err.message === 'Failed to fetch'
+            ? 'Cannot reach the server. Make sure python app.py is running.'
+            : err.message;
+        document.getElementById('toast-error').style.display = 'flex';
+      } finally {
+        btn.disabled = false;
+        submitText.style.display = 'inline';
+        submitSpin.style.display = 'none';
+      }
+    });
+
+    /* =============================================
+       FAQ ACCORDION
+       ============================================= */
+    document.querySelectorAll('.faq-question').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const item   = btn.closest('.faq-item');
+        const isOpen = item.classList.contains('open');
+
+        // Close all
+        document.querySelectorAll('.faq-item').forEach(function (fi) {
+          fi.classList.remove('open');
+          fi.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+        });
+
+        // Toggle clicked item
+        if (!isOpen) {
+          item.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

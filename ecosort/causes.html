@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Causes of Poor Waste Management – EcoSort</title>
+  <meta name="description"
+    content="Understand the root causes of poor waste management in India – lack of awareness, plastic overuse, rapid urbanisation – and what you can do to help." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --wet-green: #4CAF50;
+      --dry-blue: #2196F3;
+      --haz-red: #F44336;
+      --ewaste-purple: #b450c6;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #4CAF50;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =============================================
+       NAVBAR
+       ============================================= */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13, 17, 23, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      height: 56px;
+    }
+
+    .nav-brand {
+      font-weight: 900;
+      font-size: 1.2rem;
+      background: linear-gradient(135deg, var(--wet-green) 0%, var(--dry-blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+    }
+
+    .nav-toggle {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 1.5rem;
+      padding: 0.25rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 0.4rem 0.7rem;
+      border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .nav-links a.active {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .nav-cta {
+      background: var(--accent) !important;
+      color: #fff !important;
+      font-weight: 700 !important;
+      padding: 0.4rem 1rem !important;
+    }
+
+    @media (max-width: 720px) {
+      .nav-toggle {
+        display: block;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 56px;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0.75rem 1.5rem 1rem;
+        gap: 0.1rem;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-links a {
+        width: 100%;
+        padding: 0.6rem 0.5rem;
+      }
+    }
+
+    /* =============================================
+       LAYOUT
+       ============================================= */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 1.25rem 4rem;
+    }
+
+    section {
+      margin-bottom: 5rem;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+      line-height: 1.25;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.7;
+      max-width: 640px;
+      margin-bottom: 2rem;
+    }
+
+    /* =============================================
+       HERO
+       ============================================= */
+    .hero {
+      text-align: center;
+      padding: 5rem 1rem 3.5rem;
+      position: relative;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 15%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(244, 67, 54, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(244, 67, 54, 0.1);
+      border: 1px solid rgba(244, 67, 54, 0.25);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--haz-red);
+      padding: 0.3rem 0.9rem;
+      margin-bottom: 1.4rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.1rem;
+    }
+
+    .hero h1 .accent-red {
+      background: linear-gradient(135deg, var(--haz-red), var(--ewaste-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+    }
+
+    /* =============================================
+       CAUSE CARDS
+       ============================================= */
+    .causes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .cause-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.6rem;
+      display: grid;
+      grid-template-columns: 56px 1fr auto;
+      gap: 1rem;
+      align-items: start;
+      transition: transform 0.25s, box-shadow 0.25s;
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    .cause-card.in-view {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.45s ease, transform 0.45s ease,
+        box-shadow 0.25s, border-color 0.25s;
+    }
+
+    .cause-card:hover {
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+      border-color: var(--cause-color, var(--border));
+    }
+
+    @media (max-width: 540px) {
+      .cause-card {
+        grid-template-columns: 48px 1fr;
+      }
+
+      .impact-pill {
+        grid-column: 2;
+      }
+    }
+
+    .cause-icon-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      background: var(--cause-bg, rgba(244, 67, 54, 0.1));
+      flex-shrink: 0;
+    }
+
+    .cause-body h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .cause-body p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .impact-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      white-space: nowrap;
+      background: rgba(244, 67, 54, 0.1);
+      border: 1px solid rgba(244, 67, 54, 0.2);
+      color: var(--haz-red);
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      height: fit-content;
+      margin-top: 0.1rem;
+    }
+
+    /* =============================================
+       WHAT YOU CAN DO
+       ============================================= */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1.75rem;
+    }
+
+    .action-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 12px;
+      padding: 1.3rem 1.1rem;
+      text-align: center;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+    .action-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .action-card .action-emoji {
+      font-size: 1.8rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .action-card h4 {
+      font-size: 0.93rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .action-card p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* =============================================
+       CTA
+       ============================================= */
+    .cta-section {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(76, 175, 80, 0.1) 0%, rgba(33, 150, 243, 0.1) 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3.5rem 2rem;
+    }
+
+    .cta-section h2 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+    }
+
+    .cta-section p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+      max-width: 440px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.85rem 2.2rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      color: #fff;
+      background: var(--accent);
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .btn:hover {
+      opacity: 0.85;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    /* =============================================
+       FOOTER
+       ============================================= */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav role="navigation" aria-label="Citizen navigation">
+    <a href="index.html" class="nav-brand" aria-label="EcoSort home">EcoSort</a>
+    <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links"
+      aria-label="Toggle menu">&#9776;</button>
+    <ul class="nav-links" id="nav-links" role="list">
+      <li><a href="why-ecosort.html">Why?</a></li>
+      <li><a href="benefits.html">Benefits</a></li>
+      <li><a href="causes.html" class="active" aria-current="page">Causes</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="login-citizen.html" class="nav-cta">&#128247; Scan Now</a></li>
+    </ul>
+  </nav>
+
+  <main>
+
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="causes-heading">
+      <div class="hero-badge">&#128680; Root Causes &bull; Understand First</div>
+      <h1 id="causes-heading">
+        Why Is Waste<br /><span class="accent-red">Management Failing?</span>
+      </h1>
+      <p class="hero-sub">
+        Poor waste management is not one problem — it is a chain of interconnected causes. Understanding them is the
+        first step towards fixing them.
+      </p>
+    </section>
+
+    <!-- CAUSES LIST -->
+    <section aria-labelledby="causes-list-heading">
+      <p class="section-label">Root Causes</p>
+      <h2 class="section-title" id="causes-list-heading">Seven Key Causes of Poor Waste Management</h2>
+      <p class="section-desc">Each cause compounds the others, making the overall problem harder to solve — until you
+        address it at the source.</p>
+
+      <div class="causes-list" role="list">
+
+        <article class="cause-card" style="--cause-color:var(--ewaste-purple); --cause-bg:rgba(156,39,176,0.12)"
+          role="listitem" aria-labelledby="cause1-title">
+          <div class="cause-icon-wrap" aria-hidden="true">&#128214;</div>
+          <div class="cause-body">
+            <h3 id="cause1-title">Lack of Awareness</h3>
+            <p>Most citizens do not know the difference between wet, dry, hazardous, and e-waste. Without clear
+              education at the point of disposal, mixed waste becomes the default.</p>
+          </div>
+          <div class="impact-pill" aria-label="Impact: High">&#9888; High Impact</div>
+        </article>
+
+        <article class="cause-card" style="--cause-color:var(--haz-red); --cause-bg:rgba(244,67,54,0.1)" role="listitem"
+          aria-labelledby="cause2-title">
+          <div class="cause-icon-wrap" aria-hidden="true">&#128465;</div>
+          <div class="cause-body">
+            <h3 id="cause2-title">No Segregation at Source</h3>
+            <p>When segregation is not made mandatory or easy at the household level, all types of waste enter a single
+              bin — making downstream processing far more expensive and less effective.</p>
+          </div>
+          <div class="impact-pill" aria-label="Impact: Critical">&#9888; Critical</div>
+        </article>
+
+        <article class="cause-card" style="--cause-color:var(--dry-blue); --cause-bg:rgba(33,150,243,0.1)"
+          role="listitem" aria-labelledby="cause3-title">
+          <div class="cause-icon-wrap" aria-hidden="true">&#128683;</div>
+          <div class="cause-body">
+            <h3 id="cause3-title">Insufficient Bin Infrastructure</h3>
+            <p>Many areas have too few bins, and most bins that do exist are single-compartment. Without physically
+              separate bins for different waste types, citizens cannot segregate even if they want to.</p>
+          </div>
+          <div class="impact-pill" aria-label="Impact: High">&#9888; High Impact</div>
+        </article>
+
+        <article class="cause-card" style="--cause-color:var(--wet-green); --cause-bg:rgba(76,175,80,0.1)"
+          role="listitem" aria-labelledby="cause4-title">
+          <div class="cause-icon-wrap" aria-hidden="true">&#128663;</div>
+          <div class="cause-body">
+            <h3 id="cause4-title">Irregular Collection Schedules</h3>
+            <p>Unpredictable or infrequent garbage collection forces residents to dump waste wherever they can. Waste
+              that sits uncollected for days decomposes, mixes, and attracts pests.</p>
+          </div>
+          <div class="impact-pill" aria-label="Impact: Medium">&#9888; Medium Impact</div>
+        </article>
+
+        <article class="cause-card" style="--cause-color:var(--ewaste-purple); --cause-bg:rgba(156,39,176,0.1)"
+          role="listitem" aria-labelledby="cause5-title">
+          <div class="cause-icon-wrap" aria-hidden="true">&#127759;</div>
+          <div class="cause-body">
+            <h3 id="cause5-title">Rapid Urbanisation</h3>
+            <p>India's cities are growing faster than their waste infrastructure can keep up. Peri-urban areas and new
+              residential zones often have no formal waste collection system at all.</p>
+          </div>
+          <div class="impact-pill" aria-label="Impact: High">&#9888; High Impact</div>
+        </article>
+
+        <article class="cause-card" style="--cause-color:var(--haz-red); --cause-bg:rgba(244,67,54,0.1)" role="listitem"
+          aria-labelledby="cause6-title">
+          <div class="cause-icon-wrap" aria-hidden="true">&#127822;</div>
+          <div class="cause-body">
+            <h3 id="cause6-title">Plastic Overuse</h3>
+            <p>Single-use plastics are ubiquitous and often unlabelled. Consumers cannot tell which plastics are
+              recyclable, leading to all plastics being treated the same — usually incorrectly disposed.</p>
+          </div>
+          <div class="impact-pill" aria-label="Impact: High">&#9888; High Impact</div>
+        </article>
+
+        <article class="cause-card" style="--cause-color:var(--dry-blue); --cause-bg:rgba(33,150,243,0.1)"
+          role="listitem" aria-labelledby="cause7-title">
+          <div class="cause-icon-wrap" aria-hidden="true">&#128308;</div>
+          <div class="cause-body">
+            <h3 id="cause7-title">Weak Enforcement &amp; Policy Gaps</h3>
+            <p>Laws requiring waste segregation exist in many cities but are rarely enforced at the household level.
+              Without consequences for non-compliance, voluntary adoption remains low.</p>
+          </div>
+          <div class="impact-pill" aria-label="Impact: Medium">&#9888; Medium Impact</div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- WHAT YOU CAN DO -->
+    <section aria-labelledby="action-heading">
+      <p class="section-label">Take Action</p>
+      <h2 class="section-title" id="action-heading">What You Can Do Right Now</h2>
+      <p class="section-desc">You do not need to wait for policy change. Individual actions, multiplied across a campus
+        or community, create measurable impact.</p>
+
+      <div class="action-grid" role="list">
+
+        <article class="action-card" role="listitem">
+          <div class="action-emoji" aria-hidden="true">&#128247;</div>
+          <h4>Scan Before You Bin</h4>
+          <p>Use EcoSort every time you are unsure which bin to use. Each scan builds your knowledge.</p>
+        </article>
+
+        <article class="action-card" role="listitem">
+          <div class="action-emoji" aria-hidden="true">&#128483;</div>
+          <h4>Spread Awareness</h4>
+          <p>Share EcoSort with roommates, family, and neighbours. One conversation can change habits permanently.</p>
+        </article>
+
+        <article class="action-card" role="listitem">
+          <div class="action-emoji" aria-hidden="true">&#128683;</div>
+          <h4>Reduce Plastic Use</h4>
+          <p>Carry a reusable bag. Say no to single-use straws. Every piece of plastic avoided is one less to sort.</p>
+        </article>
+
+        <article class="action-card" role="listitem">
+          <div class="action-emoji" aria-hidden="true">&#128202;</div>
+          <h4>Report Overflowing Bins</h4>
+          <p>Use the EcoSort reporting feature to flag bins that need attention so workers can prioritise them.</p>
+        </article>
+
+        <article class="action-card" role="listitem">
+          <div class="action-emoji" aria-hidden="true">&#9861;</div>
+          <h4>Dispose E-Waste Properly</h4>
+          <p>Old phones, chargers, and batteries belong in the purple E-waste bin — never in regular household bins.</p>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section aria-labelledby="causes-cta-heading">
+      <div class="cta-section">
+        <h2 id="causes-cta-heading">Be Part of the Solution</h2>
+        <p>The problem is large — but each correctly sorted item is a vote for a cleaner future. Start today with one
+          scan.</p>
+        <a href="login-citizen.html" class="btn" id="btn-causes-cta">&#128247; Start Scanning &rarr;</a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>EcoSort v0.1 &middot; Built for <a href="index.html">Kongu Engineering College</a> &middot; 2025</p>
+  </footer>
+
+  <script>
+    /* Mobile nav toggle */
+    const toggle = document.getElementById('nav-toggle');
+    const navLinks = document.getElementById('nav-links');
+
+    toggle.addEventListener('click', function () {
+      const isOpen = navLinks.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    navLinks.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        navLinks.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    /* Animate cause cards as they scroll into view */
+    const cardObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          cardObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.cause-card').forEach(function (card, i) {
+      card.style.transitionDelay = (i * 0.06) + 's';
+      cardObserver.observe(card);
+    });
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scan Waste – EcoSort</title>
+  <meta name="description" content="Take or upload a photo of waste and EcoSort will tell you which bin to use." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --wet-green: #4CAF50;
+      --dry-blue: #2196F3;
+      --haz-red: #F44336;
+      --ewaste-purple: #9C27B0;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-hover: #1f242c;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2ea043;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .back-btn {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    .back-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .hid-badge {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .hid-badge span.hid-val {
+      color: #58a6ff;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .header-area {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    .page-title {
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .page-sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.6rem 1.4rem;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Error Banner */
+    .error-box {
+      display: none;
+      background: rgba(244, 67, 54, 0.12);
+      border: 1px solid rgba(244, 67, 54, 0.4);
+      color: #ff857d;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      margin-bottom: 1.2rem;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+
+    .error-box.visible {
+      display: flex;
+    }
+
+    .error-box .error-icon {
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    .error-box .error-text {
+      flex: 1;
+    }
+
+    .error-box .error-close {
+      background: none;
+      border: none;
+      color: #ff857d;
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 0 0.2rem;
+      opacity: 0.8;
+      transition: opacity 0.2s;
+    }
+
+    .error-box .error-close:hover {
+      opacity: 1;
+    }
+
+    /* Upload Area */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 2.4rem 1.2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.25s, background 0.25s, transform 0.15s;
+      position: relative;
+      background: rgba(22, 27, 34, 0.6);
+    }
+
+    .upload-zone:hover,
+    .upload-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(46, 160, 67, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .upload-icon {
+      font-size: 2.8rem;
+      margin-bottom: 0.6rem;
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+
+    .upload-zone:hover .upload-icon {
+      transform: scale(1.08);
+    }
+
+    .upload-label {
+      font-size: 0.95rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .upload-label strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .upload-subhint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.4rem;
+      opacity: 0.85;
+    }
+
+    /* Preview Section */
+    #preview-section {
+      display: none;
+      margin-top: 1.2rem;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .preview-container {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+      max-height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #preview-img {
+      width: 100%;
+      height: auto;
+      max-height: 280px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-actions {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    .btn-scan {
+      flex: 1;
+      padding: 0.88rem 1rem;
+      background: #238636;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 4px 12px rgba(35, 134, 54, 0.3);
+    }
+
+    .btn-scan:hover {
+      background: #2ea043;
+      box-shadow: 0 6px 16px rgba(46, 160, 67, 0.45);
+    }
+
+    .btn-scan:active {
+      transform: scale(0.98);
+    }
+
+    .btn-retake {
+      padding: 0.88rem 1rem;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .btn-retake:hover {
+      color: var(--text);
+      border-color: var(--text);
+    }
+
+    /* Loading Spinner */
+    #spinner {
+      display: none;
+      text-align: center;
+      padding: 2.2rem 1rem;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .spinner-ring {
+      width: 48px;
+      height: 48px;
+      border: 4px solid var(--border);
+      border-top-color: #58a6ff;
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    .spinner-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .spinner-sub {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Result Section */
+    #result-section {
+      display: none;
+      margin-top: 1.2rem;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .result-banner {
+      border-radius: 14px;
+      padding: 1.4rem 1.2rem;
+      text-align: center;
+      margin-bottom: 1.2rem;
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .result-banner .bin-icon {
+      font-size: 3.2rem;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .result-banner .bin-name {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: -0.01em;
+    }
+
+    .result-banner .bin-color-tag {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.25rem 0.75rem;
+      border-radius: 99px;
+      margin-top: 0.4rem;
+      background: rgba(0, 0, 0, 0.3);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .result-banner .detected-badge {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.55rem;
+      font-weight: 500;
+    }
+
+    .detected-badge strong {
+      color: var(--text);
+      text-transform: capitalize;
+    }
+
+    /* Confidence Meter */
+    .confidence-card {
+      background: rgba(13, 17, 23, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .conf-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      font-size: 0.85rem;
+    }
+
+    .conf-header span:first-child {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .conf-pct {
+      font-weight: 800;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .conf-bar-wrap {
+      width: 100%;
+      height: 8px;
+      background: #21262d;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .conf-bar-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 99px;
+      transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Warning Banner */
+    .warning-box {
+      display: none;
+      background: rgba(255, 160, 0, 0.12);
+      border: 1px solid rgba(255, 160, 0, 0.35);
+      color: #ffc107;
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      line-height: 1.4;
+      margin-bottom: 1.2rem;
+    }
+
+    /* Description Box */
+    .info-block {
+      margin-bottom: 1.2rem;
+    }
+
+    .section-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .result-description {
+      font-size: 0.92rem;
+      color: var(--text);
+      line-height: 1.6;
+      padding: 0.85rem 1rem;
+      background: rgba(13, 17, 23, 0.7);
+      border-radius: 10px;
+      border-left: 3px solid;
+    }
+
+    /* Tips List */
+    .tips-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tips-list li {
+      font-size: 0.88rem;
+      color: var(--text);
+      padding-left: 1.5rem;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    .tips-list li::before {
+      content: '●';
+      position: absolute;
+      left: 0.15rem;
+      font-size: 0.6rem;
+      top: 0.35em;
+      color: var(--dot, var(--wet-green));
+    }
+
+    /* Scan Another Button */
+    .btn-again {
+      display: block;
+      width: 100%;
+      padding: 0.9rem;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, color 0.2s;
+      text-align: center;
+    }
+
+    .btn-again:hover {
+      background: var(--surface-hover);
+      border-color: #58a6ff;
+      color: #fff;
+    }
+
+    .btn-again:active {
+      transform: scale(0.99);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Top Navigation & Household ID -->
+  <div class="top-bar">
+    <a href="citizen-home.html" class="back-btn" id="btn-back">
+      <span>←</span> Back
+    </a>
+    <div class="hid-badge" id="hid-container" title="Current Active Household">
+      <span>Household:</span>
+      <span class="hid-val" id="hid-label">101</span>
+    </div>
+  </div>
+
+  <div class="header-area">
+    <h1 class="page-title">📷 Scan Waste</h1>
+    <p class="page-sub">Take or upload a photo to identify the correct bin instantly</p>
+  </div>
+
+  <div class="card">
+    <!-- Graceful Error Alert Box -->
+    <div class="error-box" id="error-box" role="alert">
+      <div class="error-icon">⚠️</div>
+      <div class="error-text" id="error-text">An error occurred while processing.</div>
+      <button class="error-close" id="error-close" aria-label="Dismiss error">&times;</button>
+    </div>
+
+    <!-- Upload Dropzone -->
+    <div class="upload-zone" id="upload-zone">
+      <div class="upload-icon">📁</div>
+      <p class="upload-label"><strong>Choose a photo</strong> or tap to open camera</p>
+      <p class="upload-subhint">Supports JPG, PNG, WEBP (Mobile camera supported)</p>
+      <input type="file" id="file-input" accept="image/*" capture="environment"
+        aria-label="Upload a photo of the waste item" />
+    </div>
+
+    <!-- Image Preview & Scan Action -->
+    <div id="preview-section">
+      <div class="preview-container">
+        <img id="preview-img" src="" alt="Preview of uploaded waste photo" />
+      </div>
+      <div class="preview-actions">
+        <button class="btn-retake" id="btn-retake">Change Photo</button>
+        <button class="btn-scan" id="btn-scan">🔍 Scan This Item</button>
+      </div>
+    </div>
+
+    <!-- Analyzing / Spinner State -->
+    <div id="spinner" role="status" aria-live="polite">
+      <div class="spinner-ring"></div>
+      <div class="spinner-text">Analyzing your waste...</div>
+      <span class="spinner-sub">Sending image to ML classifier at localhost:5000</span>
+    </div>
+
+    <!-- Prediction Results Section -->
+    <div id="result-section">
+      <!-- Bin Header Banner -->
+      <div class="result-banner" id="result-banner">
+        <div class="bin-icon" id="result-icon">🗑️</div>
+        <div class="bin-name" id="result-name">Dry Bin</div>
+        <div class="bin-color-tag" id="result-color">Blue Bin</div>
+        <div class="detected-badge" id="result-detected">
+          Classified as: <strong id="detected-item-name">dry</strong>
+        </div>
+      </div>
+
+      <!-- Confidence Bar -->
+      <div class="confidence-card">
+        <div class="conf-header">
+          <span>AI Model Confidence</span>
+          <span class="conf-pct" id="conf-pct">0%</span>
+        </div>
+        <div class="conf-bar-wrap">
+          <div class="conf-bar-fill" id="conf-fill"></div>
+        </div>
+      </div>
+
+      <!-- Warning box if low confidence -->
+      <div class="warning-box" id="warning-box">
+        ⚠️ <strong>Low confidence prediction.</strong> Please inspect the item visually before sorting.
+      </div>
+
+      <!-- Description Block -->
+      <div class="info-block">
+        <div class="section-title">Description</div>
+        <p class="result-description" id="result-description"></p>
+      </div>
+
+      <!-- Preparation Tips -->
+      <div class="info-block">
+        <div class="section-title">Preparation Tips</div>
+        <ul class="tips-list" id="tips-list"></ul>
+      </div>
+
+      <!-- Scan Another Item Button -->
+      <button class="btn-again" id="btn-again">↩ Scan Another Item</button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. HOUSEHOLD ID DISPLAY
+       ========================================================================== */
+    let householdId = sessionStorage.getItem('householdId') || localStorage.getItem('householdId');
+    if (!householdId) {
+      householdId = '101'; // Default demo household ID for direct testing
+      sessionStorage.setItem('householdId', householdId);
+    }
+    const hidLabel = document.getElementById('hid-label');
+    if (hidLabel) {
+      hidLabel.textContent = householdId;
+    }
+
+    /* ==========================================================================
+       2. BIN CATEGORY MAPPING & DESCRIPTIONS
+          Map:
+            dry       -> Blue (#2196F3)
+            ewaste    -> Purple (#9C27B0)
+            hazardous -> Red (#F44336)
+            wet       -> Green (#4CAF50)
+       ========================================================================== */
+    const BIN_DATA = {
+      dry: {
+        name: 'Dry Bin',
+        colorName: 'Blue',
+        hex: '#2196F3',
+        bgHex: 'rgba(33, 150, 243, 0.18)',
+        borderHex: '#2196F3',
+        icon: '🔵',
+        description: 'Recyclable items such as clean paper, cardboard boxes, plastic bottles, glass containers, and metal cans. Must be kept clean and dry to allow high-quality recycling.',
+        tips: [
+          'Rinse containers thoroughly to remove food grease or beverage residue',
+          'Flatten cardboard cartons and crush plastic bottles to conserve bin space',
+          'Separate plastic caps and metal lids if made of different materials',
+          'Ensure items are dry before placing them into the recycling container'
+        ]
+      },
+      ewaste: {
+        name: 'E-Waste Bin',
+        colorName: 'Purple',
+        hex: '#9C27B0',
+        bgHex: 'rgba(156, 39, 176, 0.18)',
+        borderHex: '#9C27B0',
+        icon: '🟣',
+        description: 'Discarded electronic equipment, gadgets, batteries, cords, and circuit boards. These contain valuable recoverable metals as well as heavy metals that require certified e-waste dismantling.',
+        tips: [
+          'Remove detachable batteries before dropping off devices',
+          'Bundle wires, chargers, and accessories together with the device',
+          'Wipe personal files and sensitive data from phones, laptops, and drives',
+          'Never crush, incinerate, or attempt to disassemble battery packs'
+        ]
+      },
+      hazardous: {
+        name: 'Hazardous Bin',
+        colorName: 'Red',
+        hex: '#F44336',
+        bgHex: 'rgba(244, 67, 54, 0.18)',
+        borderHex: '#F44336',
+        icon: '🔴',
+        description: 'Dangerous or toxic household items including chemical cleaners, batteries, pesticides, paints, expired pharmaceuticals, and sharp medical items posing biological or environmental hazards.',
+        tips: [
+          'Keep chemicals and liquids tightly sealed in original labeled containers',
+          'Encase sharp objects (needles, scalpels, broken glass) in puncture-proof boxes',
+          'Never combine different chemical cleaners or solvents together',
+          'Keep stored away from heat sources and out of reach of children'
+        ]
+      },
+      wet: {
+        name: 'Wet Bin',
+        colorName: 'Green',
+        hex: '#4CAF50',
+        bgHex: 'rgba(76, 175, 80, 0.18)',
+        borderHex: '#4CAF50',
+        icon: '🟢',
+        description: 'Biodegradable organic matter including vegetable peels, fruit rinds, leftover meal scraps, coffee grounds, and garden trimmings intended for nutrient-rich composting.',
+        tips: [
+          'Drain excess liquids, curries, or oils before discarding food waste',
+          'Wrap moist food waste in newspaper or scrap paper to manage moisture and odour',
+          'Do not mix with plastic wrappers, milk sachets, or rubber bands',
+          'Empty daily into municipal composting systems or wet waste collection'
+        ]
+      }
+    };
+
+    /**
+     * Normalize classifier outputs to one of the 4 standard bins
+     */
+    function normalizeBinKey(rawKey) {
+      if (!rawKey) return 'dry';
+      const clean = String(rawKey).toLowerCase().replace(/[^a-z]/g, '');
+      if (clean.includes('ewaste') || clean.includes('electronic')) return 'ewaste';
+      if (clean.includes('hazard') || clean.includes('toxic') || clean.includes('red')) return 'hazardous';
+      if (clean.includes('wet') || clean.includes('green') || clean.includes('organic')) return 'wet';
+      if (clean.includes('dry') || clean.includes('blue') || clean.includes('recycl')) return 'dry';
+      return 'dry';
+    }
+
+    /* ==========================================================================
+       3. DOM ELEMENTS
+       ========================================================================== */
+    const fileInput = document.getElementById('file-input');
+    const uploadZone = document.getElementById('upload-zone');
+    const previewSection = document.getElementById('preview-section');
+    const previewImg = document.getElementById('preview-img');
+    const btnScan = document.getElementById('btn-scan');
+    const btnRetake = document.getElementById('btn-retake');
+    const spinner = document.getElementById('spinner');
+    const resultSection = document.getElementById('result-section');
+    const btnAgain = document.getElementById('btn-again');
+    const errorBox = document.getElementById('error-box');
+    const errorText = document.getElementById('error-text');
+    const errorClose = document.getElementById('error-close');
+    const warningBox = document.getElementById('warning-box');
+
+    /* Error Handling Utilities */
+    function showError(message) {
+      errorText.textContent = message;
+      errorBox.classList.add('visible');
+    }
+
+    function hideError() {
+      errorBox.classList.remove('visible');
+    }
+
+    if (errorClose) {
+      errorClose.addEventListener('click', hideError);
+    }
+
+    /* Drag & Drop UX */
+    ['dragenter', 'dragover'].forEach(name => {
+      uploadZone.addEventListener(name, (e) => {
+        e.preventDefault();
+        uploadZone.classList.add('dragover');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(name => {
+      uploadZone.addEventListener(name, (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove('dragover');
+      });
+    });
+
+    uploadZone.addEventListener('drop', (e) => {
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        fileInput.files = e.dataTransfer.files;
+        handleFileSelection(e.dataTransfer.files[0]);
+      }
+    });
+
+    /* ==========================================================================
+       4. FILE SELECTION & PREVIEW
+       ========================================================================== */
+    function handleFileSelection(file) {
+      hideError();
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showError('Please upload an image file (JPG, PNG, WEBP).');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        previewImg.src = e.target.result;
+        uploadZone.style.display = 'none';
+        previewSection.style.display = 'block';
+        resultSection.style.display = 'none';
+        spinner.style.display = 'none';
+      };
+      reader.onerror = function () {
+        showError('Failed to read the selected file. Please try another image.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    fileInput.addEventListener('change', function () {
+      if (fileInput.files && fileInput.files[0]) {
+        handleFileSelection(fileInput.files[0]);
+      }
+    });
+
+    btnRetake.addEventListener('click', function () {
+      fileInput.value = '';
+      previewImg.src = '';
+      previewSection.style.display = 'none';
+      resultSection.style.display = 'none';
+      uploadZone.style.display = 'block';
+      hideError();
+    });
+
+    /* ==========================================================================
+       5. SCAN ACTION -> SEND FORMDATA TO http://localhost:5000/predict
+       ========================================================================== */
+    btnScan.addEventListener('click', async function () {
+      const file = fileInput.files[0];
+      if (!file) {
+        showError('Please select or capture a photo first.');
+        return;
+      }
+
+      hideError();
+      previewSection.style.display = 'none';
+      spinner.style.display = 'block';
+      resultSection.style.display = 'none';
+
+      // Robust target URL: Use relative '/predict' if on localhost:5000 or full URL
+      const API_URL = (window.location.origin && (window.location.origin.includes(':5000')))
+        ? '/predict'
+        : 'http://localhost:5000/predict';
+
+      try {
+        const formData = new FormData();
+        formData.append('image', file);
+        formData.append('user_id', householdId);
+        formData.append('source_role', 'citizen');
+
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-Role': 'citizen',
+            'X-User-Id': householdId
+          }
+        });
+
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok) {
+          const errMsg = (data && data.error)
+            ? data.error
+            : `Prediction service returned error status ${response.status}`;
+          throw new Error(errMsg);
+        }
+
+        if (!data) {
+          throw new Error('Received an empty response from EcoSort ML server.');
+        }
+
+        // Render result
+        displayPredictionResult(data);
+
+      } catch (err) {
+        console.error('Scan Error:', err);
+        spinner.style.display = 'none';
+        previewSection.style.display = 'block';
+
+        if (err.message && err.message.includes('Failed to fetch')) {
+          showError('Unable to connect to ML API at http://localhost:5000/predict. Please verify that the Flask server is running.');
+        } else {
+          showError(err.message || 'An unexpected error occurred during prediction.');
+        }
+      }
+    });
+
+    /* ==========================================================================
+       6. DISPLAY PREDICTION RESULT
+       ========================================================================== */
+    function displayPredictionResult(data) {
+      const binKey = normalizeBinKey(data.bin || data.label);
+      const bin = BIN_DATA[binKey];
+
+      // Confidence percentage calculation & formatting
+      let rawConf = parseFloat(data.confidence);
+      if (isNaN(rawConf)) rawConf = 85.0;
+      if (rawConf <= 1.0) rawConf = rawConf * 100;
+      const confPct = Math.min(100, Math.max(0, Math.round(rawConf * 10) / 10));
+
+      // 1. Bin Banner
+      const banner = document.getElementById('result-banner');
+      banner.style.background = bin.bgHex;
+      banner.style.borderColor = bin.hex;
+
+      document.getElementById('result-icon').textContent = bin.icon;
+      document.getElementById('result-name').textContent = bin.name;
+      
+      const colorTag = document.getElementById('result-color');
+      colorTag.textContent = bin.colorName + ' Bin';
+      colorTag.style.borderColor = bin.hex;
+
+      const detectedItemName = document.getElementById('detected-item-name');
+      detectedItemName.textContent = data.label || binKey;
+
+      // 2. Confidence percentage & progress bar
+      document.getElementById('conf-pct').textContent = confPct + '%';
+      const fill = document.getElementById('conf-fill');
+      fill.style.background = bin.hex;
+      fill.style.width = '0%';
+      setTimeout(() => {
+        fill.style.width = confPct + '%';
+      }, 50);
+
+      // 3. Low Confidence Warning
+      if (data.is_low_confidence || confPct < 60 || data.warning) {
+        warningBox.style.display = 'block';
+        if (data.warning) {
+          warningBox.innerHTML = `⚠️ <strong>Note:</strong> ${data.warning}`;
+        }
+      } else {
+        warningBox.style.display = 'none';
+      }
+
+      // 4. Description text
+      const descEl = document.getElementById('result-description');
+      descEl.textContent = bin.description;
+      descEl.style.borderColor = bin.hex;
+
+      // 5. Preparation tips as bullets
+      const tipsList = document.getElementById('tips-list');
+      tipsList.innerHTML = '';
+      tipsList.style.setProperty('--dot', bin.hex);
+      bin.tips.forEach(tip => {
+        const li = document.createElement('li');
+        li.textContent = tip;
+        tipsList.appendChild(li);
+      });
+
+      // Switch views
+      spinner.style.display = 'none';
+      resultSection.style.display = 'block';
+
+      // Scroll smoothly to results
+      resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    /* ==========================================================================
+       7. SCAN ANOTHER ITEM
+       ========================================================================== */
+    btnAgain.addEventListener('click', function () {
+      fileInput.value = '';
+      previewImg.src = '';
+      resultSection.style.display = 'none';
+      previewSection.style.display = 'none';
+      uploadZone.style.display = 'block';
+      hideError();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+
+</html>

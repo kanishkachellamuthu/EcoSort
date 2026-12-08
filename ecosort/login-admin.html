@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login – EcoSort</title>
+  <meta name="description" content="Admin login for EcoSort municipal dashboard." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --accent: #F44336;     /* Red = Hazardous bin = Admin accent */
+      --bg:     #0d1117;
+      --surface:#161b22;
+      --border: #30363d;
+      --text:   #e6edf3;
+      --muted:  #8b949e;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .back-link {
+      position: fixed;
+      top: 1rem; left: 1rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .back-link:hover { color: var(--text); }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 400px;
+      border-top: 4px solid var(--accent);
+    }
+
+    .role-icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+    h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; }
+
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.4rem; }
+
+    input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 1.2rem;
+      transition: border-color 0.2s;
+    }
+    input:focus { outline: none; border-color: var(--accent); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 0.85rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-primary:hover { opacity: 0.85; }
+
+    .note {
+      margin-top: 1.2rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .hint-box {
+      background: rgba(244,67,54,0.1);
+      border: 1px solid rgba(244,67,54,0.3);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 1.4rem;
+    }
+    .hint-box strong { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <a href="index.html" class="back-link" id="back-home">← Home</a>
+
+  <div class="login-card">
+    <div class="role-icon">📊</div>
+    <h1>Admin Login</h1>
+    <p class="subtitle">Municipal head access only</p>
+
+    <div class="hint-box">
+      <strong>Demo credentials:</strong><br />
+      ID: admin@kec &nbsp;·&nbsp; Password: kec2025
+    </div>
+
+    <form id="admin-form">
+      <label for="admin-id">Admin ID</label>
+      <input
+        type="text"
+        id="admin-id"
+        placeholder="e.g. admin@kec"
+        autocomplete="username"
+        required
+      />
+
+      <label for="admin-password">Password</label>
+      <input
+        type="password"
+        id="admin-password"
+        placeholder="Enter password"
+        autocomplete="current-password"
+        required
+      />
+
+      <button type="submit" class="btn-primary" id="btn-admin-login">Login →</button>
+    </form>
+
+    <p class="note">⚠️ Demo mode — credentials are hardcoded for prototype purposes only.</p>
+  </div>
+
+  <script>
+    /*
+     * ADMIN LOGIN – Demo Logic
+     * ------------------------
+     * Demo credentials: admin@kec / kec2025
+     * In production, this would call a secure backend API.
+     * Never store real passwords in frontend JavaScript!
+     */
+
+    const DEMO_ID  = 'admin@kec';
+    const DEMO_PWD = 'kec2025';
+
+    document.getElementById('admin-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const id  = document.getElementById('admin-id').value.trim();
+      const pwd = document.getElementById('admin-password').value;
+
+      if (id === DEMO_ID && pwd === DEMO_PWD) {
+        sessionStorage.setItem('adminId', id);
+        window.location.href = 'admin-dashboard.html';
+      } else {
+        alert('❌ Wrong credentials. Use admin@kec / kec2025 for demo.');
+      }
+    });
+  </script>
+</body>
+</html>

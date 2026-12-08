@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Worker Login – EcoSort</title>
+  <meta name="description" content="Waste worker login for EcoSort. Enter your 4-digit PIN." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --accent: #2196F3;     /* Blue = Dry bin = Worker accent */
+      --bg:     #0d1117;
+      --surface:#161b22;
+      --border: #30363d;
+      --text:   #e6edf3;
+      --muted:  #8b949e;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .back-link {
+      position: fixed;
+      top: 1rem; left: 1rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .back-link:hover { color: var(--text); }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 360px;
+      border-top: 4px solid var(--accent);
+      text-align: center;
+    }
+
+    .role-icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+    h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; }
+
+    /*
+     * Large PIN dot display – shows filled/empty circles
+     * so workers can see how many digits they've entered
+     */
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1.6rem;
+    }
+    .pin-dot {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: transparent;
+      transition: background 0.15s;
+    }
+    .pin-dot.filled { background: var(--accent); border-color: var(--accent); }
+
+    /* Big number keypad – easy to tap on a phone */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.2rem;
+    }
+    .key {
+      padding: 1rem 0;
+      background: #21262d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .key:hover  { background: #30363d; }
+    .key:active { transform: scale(0.94); }
+    .key.delete { font-size: 1rem; color: var(--muted); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 0.85rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-primary:hover { opacity: 0.85; }
+
+    .note {
+      margin-top: 1.2rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .hint-box {
+      background: rgba(33,150,243,0.1);
+      border: 1px solid rgba(33,150,243,0.3);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 1.4rem;
+    }
+    .hint-box strong { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <a href="index.html" class="back-link" id="back-home">← Home</a>
+
+  <div class="login-card">
+    <div class="role-icon">♻️</div>
+    <h1>Worker Login</h1>
+    <p class="subtitle">Enter your 4-digit PIN</p>
+
+    <div class="hint-box">
+      <strong>Demo PIN:</strong> 1234
+    </div>
+
+    <!-- PIN dot indicators -->
+    <div class="pin-dots" id="pin-dots">
+      <span class="pin-dot" id="dot-0"></span>
+      <span class="pin-dot" id="dot-1"></span>
+      <span class="pin-dot" id="dot-2"></span>
+      <span class="pin-dot" id="dot-3"></span>
+    </div>
+
+    <!-- Large keypad for easy tapping -->
+    <div class="keypad" id="keypad">
+      <button class="key" data-digit="1" id="key-1">1</button>
+      <button class="key" data-digit="2" id="key-2">2</button>
+      <button class="key" data-digit="3" id="key-3">3</button>
+      <button class="key" data-digit="4" id="key-4">4</button>
+      <button class="key" data-digit="5" id="key-5">5</button>
+      <button class="key" data-digit="6" id="key-6">6</button>
+      <button class="key" data-digit="7" id="key-7">7</button>
+      <button class="key" data-digit="8" id="key-8">8</button>
+      <button class="key" data-digit="9" id="key-9">9</button>
+      <!-- Empty placeholder so 0 is centred -->
+      <span></span>
+      <button class="key" data-digit="0" id="key-0">0</button>
+      <button class="key delete" id="key-del">⌫</button>
+    </div>
+
+    <button class="btn-primary" id="btn-login">Login →</button>
+
+    <p class="note">⚠️ Demo mode — PIN is 1234. Passkey (face/fingerprint) login coming soon.</p>
+  </div>
+
+  <script>
+    /*
+     * WORKER LOGIN – PIN Keypad Logic
+     * --------------------------------
+     * Demo PIN: 1234
+     * The worker taps big number buttons instead of typing.
+     * This is intentional — workers may have dirty gloves or
+     * prefer a simple UI on a shared tablet.
+     */
+
+    const DEMO_PIN = '1234';
+    let enteredPin = ''; // Stores digits as user taps
+
+    /* Update the four dot indicators */
+    function updateDots() {
+      for (let i = 0; i < 4; i++) {
+        const dot = document.getElementById('dot-' + i);
+        dot.classList.toggle('filled', i < enteredPin.length);
+      }
+    }
+
+    /* Handle keypad button clicks */
+    document.getElementById('keypad').addEventListener('click', function (e) {
+      const btn = e.target.closest('.key');
+      if (!btn) return; // Click was on the empty span, ignore
+
+      if (btn.id === 'key-del') {
+        /* Delete last digit */
+        enteredPin = enteredPin.slice(0, -1);
+      } else if (enteredPin.length < 4) {
+        /* Add digit if we haven't reached 4 yet */
+        enteredPin += btn.dataset.digit;
+      }
+
+      updateDots();
+
+      /* Auto-submit once all 4 digits are entered */
+      if (enteredPin.length === 4) {
+        setTimeout(checkPin, 200); // tiny delay so user sees 4th dot fill
+      }
+    });
+
+    /* Also allow Login button press */
+    document.getElementById('btn-login').addEventListener('click', checkPin);
+
+    function checkPin() {
+      if (enteredPin === DEMO_PIN) {
+        sessionStorage.setItem('workerPin', enteredPin);
+        sessionStorage.setItem('workerId', 'W101');
+        sessionStorage.setItem('workerName', 'Ravi Kumar');
+        sessionStorage.setItem('role', 'worker');
+        window.location.href = 'worker-dashboard.html';
+      } else {
+        alert('❌ Wrong PIN. Demo PIN is 1234.');
+        enteredPin = '';
+        updateDots();
+      }
+    }
+  </script>
+</body>
+</html>
